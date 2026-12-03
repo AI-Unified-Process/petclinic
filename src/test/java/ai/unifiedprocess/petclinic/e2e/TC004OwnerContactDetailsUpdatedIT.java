@@ -19,6 +19,7 @@ import org.vaadin.addons.dramafinder.element.ButtonElement;
 import org.vaadin.addons.dramafinder.element.GridElement;
 import org.vaadin.addons.dramafinder.element.NotificationElement;
 import org.vaadin.addons.dramafinder.element.SideNavigationElement;
+import org.vaadin.addons.dramafinder.element.query.ElementQueries;
 import org.vaadin.addons.dramafinder.element.TextFieldElement;
 
 import java.util.ArrayList;
@@ -192,7 +193,8 @@ class TC004OwnerContactDetailsUpdatedIT extends AbstractBasePlaywrightIT {
     }
 
     private void returnToFindOwners() {
-        SideNavigationElement mainMenu = SideNavigationElement.getByLabel(page, NAV_LABEL);
+        SideNavigationElement mainMenu = ElementQueries.find(page, SideNavigationElement.class)
+                .withAttribute("aria-label", NAV_LABEL).single();
         mainMenu.assertVisible();
         mainMenu.clickItem("Find Owners");
         TextFieldElement.getByLabel(page, "Last name").assertVisible();
