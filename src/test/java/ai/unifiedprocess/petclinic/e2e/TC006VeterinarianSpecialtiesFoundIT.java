@@ -13,6 +13,7 @@ import org.springframework.context.annotation.Import;
 import org.vaadin.addons.dramafinder.AbstractBasePlaywrightIT;
 import org.vaadin.addons.dramafinder.element.GridElement;
 import org.vaadin.addons.dramafinder.element.SideNavigationElement;
+import org.vaadin.addons.dramafinder.element.query.ElementQueries;
 
 import java.util.List;
 
@@ -80,7 +81,8 @@ class TC006VeterinarianSpecialtiesFoundIT extends AbstractBasePlaywrightIT {
 
     /** Step 2: the navigation offers Home, Find Owners, Veterinarians and Error. */
     private void verifyNavigationOffered() {
-        SideNavigationElement mainMenu = SideNavigationElement.getByLabel(page, NAV_LABEL);
+        SideNavigationElement mainMenu = ElementQueries.find(page, SideNavigationElement.class)
+                .withAttribute("aria-label", NAV_LABEL).single();
         mainMenu.assertVisible();
         for (String item : List.of("Home", "Find Owners", "Veterinarians", "Error")) {
             mainMenu.getItem(item).assertVisible();
@@ -89,7 +91,8 @@ class TC006VeterinarianSpecialtiesFoundIT extends AbstractBasePlaywrightIT {
 
     /** Step 3: follow the "Veterinarians" link. */
     private void viewVeterinarians() {
-        SideNavigationElement.getByLabel(page, NAV_LABEL).clickItem("Veterinarians");
+        ElementQueries.find(page, SideNavigationElement.class)
+                .withAttribute("aria-label", NAV_LABEL).single().clickItem("Veterinarians");
         assertThat(page.getByRole(AriaRole.HEADING,
                 new Page.GetByRoleOptions().setName("Veterinarians").setExact(true))).isVisible();
     }

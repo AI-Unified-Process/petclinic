@@ -22,6 +22,7 @@ import org.vaadin.addons.dramafinder.element.DatePickerElement;
 import org.vaadin.addons.dramafinder.element.GridElement;
 import org.vaadin.addons.dramafinder.element.NotificationElement;
 import org.vaadin.addons.dramafinder.element.SideNavigationElement;
+import org.vaadin.addons.dramafinder.element.query.ElementQueries;
 import org.vaadin.addons.dramafinder.element.TextFieldElement;
 
 import java.time.LocalDate;
@@ -246,7 +247,8 @@ class TC002VisitBookedForNewPetIT extends AbstractBasePlaywrightIT {
     }
 
     private void returnToFindOwners() {
-        SideNavigationElement mainMenu = SideNavigationElement.getByLabel(page, NAV_LABEL);
+        SideNavigationElement mainMenu = ElementQueries.find(page, SideNavigationElement.class)
+                .withAttribute("aria-label", NAV_LABEL).single();
         mainMenu.assertVisible();
         mainMenu.clickItem("Find Owners");
         TextFieldElement.getByLabel(page, "Last name").assertVisible();
