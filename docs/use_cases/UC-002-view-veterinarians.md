@@ -19,9 +19,9 @@ _None — the list relies on no prior state; a clinic without veterinarians is h
 ## Main Success Scenario
 
 1. Visitor clicks the "Veterinarians" link in the navigation bar.
-2. System retrieves the first set of veterinarians, sorted by name (BR-004).
+2. System retrieves the first set of veterinarians, sorted by name (BR-001, BR-004).
 3. System renders the veterinarians grid showing, for each vet, the first name, last name, and a comma-separated list of specialties (or "none" if no specialties are held).
-4. As the Visitor scrolls toward the end of the grid, the system fetches and appends the next chunk of veterinarians until all entries have been loaded.
+4. As the Visitor scrolls toward the end of the grid, the system fetches and appends the next chunk of veterinarians until all entries have been loaded (BR-001).
 
 ## Alternative Flows
 
@@ -41,6 +41,15 @@ _None — the list relies on no prior state; a clinic without veterinarians is h
 1. System shows the application error view instead of the veterinarians grid (UC-010 A2).
 2. Use case ends.
 
+### A3: Next Veterinarians Cannot Be Retrieved
+
+**Trigger:** The system fails to retrieve the next chunk of veterinarians while the Visitor scrolls (step 4).  
+**Flow:**
+
+1. System shows the application error view with the generic message (UC-010 BR-003) instead of the partly loaded
+   veterinarians grid.
+2. Use case ends.
+
 ## Postconditions
 
 ### Success Postconditions
@@ -56,7 +65,7 @@ _None — the list relies on no prior state; a clinic without veterinarians is h
 
 ### BR-001: Lazy Loading
 
-The veterinarians grid fetches its rows from the backend as the user scrolls, with no page controls and no fixed page size, and the rows fetched per scroll step do not grow with the number of vets ([NFR-001, NFR-002](../requirements.md)).
+The veterinarians grid fetches its rows from the backend as the user scrolls, with no page controls. Each fetch — the first set in step 2 and every chunk in step 4 — loads at most 50 veterinarians, however many the clinic employs ([NFR-001, NFR-002](../requirements.md)).
 
 ### BR-002: Specialty Ordering
 
