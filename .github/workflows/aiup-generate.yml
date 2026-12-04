@@ -67,6 +67,14 @@ on:
         required: false
         default: "30"
         type: string
+      base_branch:
+        # The configured branch of the repository in the Studio, which may differ from the
+        # default branch here. The specification diff of a code or test run is measured
+        # from the point where the run's branch forked from it.
+        description: Branch the run's branch forked from (empty = the default branch)
+        required: false
+        default: ""
+        type: string
 
 # The called workflow runs with at most the permissions granted here.
 permissions:
@@ -95,6 +103,7 @@ jobs:
       model: ${{ inputs.model }}
       max_turns: ${{ inputs.max_turns }}
       timeout_minutes: ${{ inputs.timeout_minutes }}
+      base_branch: ${{ inputs.base_branch }}
     # The secrets with the AI access stay in this repository and are passed through;
     # the marketplace never holds them. Passed one by one instead of `secrets: inherit`:
     # GitHub only inherits secrets into a called workflow of the same organization, and
