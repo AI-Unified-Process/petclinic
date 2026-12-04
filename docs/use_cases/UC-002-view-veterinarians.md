@@ -41,6 +41,14 @@ _None — the list relies on no prior state; a clinic without veterinarians is h
 1. System shows the application error view instead of the veterinarians grid (UC-010 A2).
 2. Use case ends.
 
+### A3: Further Veterinarians Cannot Be Retrieved
+
+**Trigger:** The system fails to retrieve the next chunk of veterinarians while the Visitor scrolls (step 4).  
+**Flow:**
+
+1. System shows the application error view instead of the partially loaded veterinarians grid (UC-010 A2).
+2. Use case ends.
+
 ## Postconditions
 
 ### Success Postconditions
