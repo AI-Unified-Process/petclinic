@@ -7,12 +7,10 @@
 **Primary Actor:** Visitor, Clinic User  
 **Goal:** Browse the list of veterinarians employed at the clinic along with their specialties.  
 **Trigger:** A Visitor or Clinic User wants to know which veterinarians work at the clinic and what they treat.  
-**Status:** Draft
-
+**Status:** Approved  
 **Requirements:** [FR-003, NFR-001, NFR-002, NFR-003, C-010, C-011](../requirements.md)
 
 ## Preconditions
-
 
 _None — the list relies on no prior state; a clinic without veterinarians is handled in A1._
 
@@ -20,8 +18,10 @@ _None — the list relies on no prior state; a clinic without veterinarians is h
 
 1. Visitor clicks the "Veterinarians" link in the navigation bar.
 2. System retrieves the first set of veterinarians, sorted by name (BR-004).
-3. System renders the veterinarians grid showing, for each vet, the first name, last name, and a comma-separated list of specialties (or "none" if no specialties are held).
-4. As the Visitor scrolls toward the end of the grid, the system fetches and appends the next chunk of veterinarians until all entries have been loaded.
+3. System renders the veterinarians grid showing, for each vet, the first name, last name, and a comma-separated list of
+   specialties (or "none" if no specialties are held).
+4. As the Visitor scrolls toward the end of the grid, the system fetches and appends the next chunk of veterinarians
+   until all entries have been loaded.
 
 ## Alternative Flows
 
