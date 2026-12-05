@@ -20,8 +20,8 @@ _None — the list relies on no prior state; a clinic without veterinarians is h
 2. System retrieves the first set of veterinarians, sorted by name (BR-004).
 3. System renders the veterinarians grid showing, for each vet, the first name, last name, and a comma-separated list of
    specialties (or "none" if no specialties are held).
-4. As the Visitor scrolls toward the end of the grid, the system fetches and appends the next chunk of veterinarians
-   until all entries have been loaded.
+4. While veterinarians remain that are not yet loaded, the system fetches and appends the next chunk of veterinarians
+   (BR-001) as the Visitor scrolls toward the end of the grid, until all entries have been loaded.
 
 ## Alternative Flows
 
@@ -66,7 +66,7 @@ _None — the list relies on no prior state; a clinic without veterinarians is h
 
 ### BR-001: Lazy Loading
 
-The veterinarians grid fetches its rows from the backend as the user scrolls, with no page controls. There is no fixed page size. Each fetch, the first one (step 2) and every one while scrolling (step 4), returns only a part of the veterinarians, and the number of veterinarians it returns does not grow with the number of veterinarians the clinic has ([NFR-001, NFR-002](../requirements.md)).
+The veterinarians grid fetches its rows from the backend as the user scrolls, with no page controls. The number of rows per fetch is not fixed, but each fetch, the first one (step 2) and every one while scrolling (step 4), returns at most 50 veterinarians, regardless of how many veterinarians the clinic has. Step 4 takes place only while veterinarians remain that are not yet loaded; when the clinic has 50 veterinarians or fewer, the first fetch returns all of them and step 4 does not occur ([NFR-001, NFR-002](../requirements.md)).
 
 ### BR-002: Specialty Ordering
 
@@ -78,5 +78,6 @@ UC-001 BR-001 applies to the Veterinarians view as well ([C-010](../requirements
 
 ### BR-004: Veterinarian Ordering
 
-The veterinarians grid is sorted by last name, and vets with the same last name by first name, so the order stays the
-same while the user scrolls ([NFR-003](../requirements.md)).
+The veterinarians grid is sorted by last name, vets with the same last name by first name, and vets with the same last
+and first name by their unique identifier in ascending order, so the order is fully defined and stays the same while the
+user scrolls ([NFR-003](../requirements.md)).
