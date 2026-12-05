@@ -46,7 +46,9 @@ _None — the list relies on no prior state; a clinic without veterinarians is h
 **Trigger:** The system fails to retrieve the next chunk of veterinarians while the Visitor scrolls (step 4).  
 **Flow:**
 
-1. System shows the application error view instead of the partially loaded veterinarians grid (UC-010 A2).
+1. System replaces the partially loaded veterinarians grid with the application error view inside the application
+   shell (UC-010 BR-002), showing the generic message "An unexpected error occurred. Please try again later." and no
+   technical details (UC-010 BR-003).
 2. Use case ends.
 
 ## Postconditions
@@ -64,7 +66,7 @@ _None — the list relies on no prior state; a clinic without veterinarians is h
 
 ### BR-001: Lazy Loading
 
-The veterinarians grid fetches its rows from the backend as the user scrolls, with no page controls and no fixed page size, and the rows fetched per scroll step do not grow with the number of vets ([NFR-001, NFR-002](../requirements.md)).
+The veterinarians grid fetches its rows from the backend as the user scrolls, with no page controls. Each fetch, the first one (step 2) and every one while scrolling (step 4), returns at most 50 veterinarians, however many veterinarians the clinic has ([NFR-001, NFR-002](../requirements.md)).
 
 ### BR-002: Specialty Ordering
 
