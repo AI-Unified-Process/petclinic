@@ -66,7 +66,7 @@ _None — the list relies on no prior state; a clinic without veterinarians is h
 
 ### BR-001: Lazy Loading
 
-The veterinarians grid fetches its rows from the backend as the user scrolls, with no page controls. Each fetch, the first one (step 2) and every one while scrolling (step 4), returns at most 50 veterinarians, however many veterinarians the clinic has ([NFR-001, NFR-002](../requirements.md)).
+The veterinarians grid fetches its rows from the backend as the user scrolls, with no page controls. There is no fixed page size. Each fetch, the first one (step 2) and every one while scrolling (step 4), returns only a part of the veterinarians, and the number of veterinarians it returns does not grow with the number of veterinarians the clinic has ([NFR-001, NFR-002](../requirements.md)).
 
 ### BR-002: Specialty Ordering
 
