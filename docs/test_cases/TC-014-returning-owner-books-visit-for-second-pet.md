@@ -1,9 +1,9 @@
-# Test Case: <journey name>
+# Test Case: Returning Owner Books Visit for Second Pet
 
 ## Overview
 
-**ID:** TC-000  
-**Goal:** <who does what across the journey and which outcome is verified end-to-end>  
+**ID:** TC-014  
+**Goal:** A clinic user finds an existing owner, adds a second pet, and books a visit for it; the visit appears in the new pet's history.  
 **Priority:** Medium  
 **Status:** Draft
 
