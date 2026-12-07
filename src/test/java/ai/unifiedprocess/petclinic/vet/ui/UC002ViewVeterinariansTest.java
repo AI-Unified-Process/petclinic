@@ -9,10 +9,15 @@ import ai.unifiedprocess.petclinic.PetClinicTestBase;
 import ai.unifiedprocess.petclinic.UseCase;
 import ai.unifiedprocess.petclinic.vet.domain.Vet;
 import ai.unifiedprocess.petclinic.welcome.ui.ViewWelcomePageView;
+import com.vaadin.flow.component.Component;
+import com.vaadin.flow.component.HasValue;
 import com.vaadin.flow.component.UI;
+import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.grid.Grid;
+import com.vaadin.flow.component.grid.contextmenu.GridContextMenu;
 import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.Paragraph;
+import com.vaadin.flow.component.menubar.MenuBar;
 import com.vaadin.flow.component.sidenav.SideNavItem;
 import com.vaadin.flow.data.provider.Query;
 import java.util.ArrayList;
@@ -169,6 +174,23 @@ class UC002ViewVeterinariansTest extends PetClinicTestBase {
 
         assertThat(vetsTable()).isEqualTo(vetsBefore);
         assertThat(vetSpecialtiesTable()).isEqualTo(specialtiesBefore);
+    }
+
+    @Test
+    @UseCase(id = "UC-002", requirements = "C-011")
+    void veterinariansViewOffersNoControlsToMaintainVets() {
+        navigate(ViewVeterinariansView.class);
+        Grid<Vet> grid = vetsGrid();
+        assertThat(test(grid).size()).isEqualTo(seedVetCount());
+
+        // C-011: vets and specialties are maintained outside the application, so the view offers
+        // no create, edit, or delete control.
+        assertThat(findInView(Button.class).all()).as("buttons in the Veterinarians view").isEmpty();
+        assertThat(findInView(Component.class).withCondition(HasValue.class::isInstance).all())
+                .as("input fields in the Veterinarians view").isEmpty();
+        assertThat(findInView(GridContextMenu.class).all()).as("context menus on the grid").isEmpty();
+        assertThat(findInView(MenuBar.class).all()).as("menu bars in the Veterinarians view").isEmpty();
+        assertThat(grid.getEditor().getBinder()).as("an inline editor on the grid").isNull();
     }
 
     // ---- Alternative flows ---------------------------------------------------
