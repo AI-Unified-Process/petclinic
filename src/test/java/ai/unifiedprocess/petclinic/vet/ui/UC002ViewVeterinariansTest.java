@@ -123,6 +123,38 @@ class UC002ViewVeterinariansTest extends PetClinicTestBase {
 
     @Test
     @UseCase(id = "UC-002", businessRules = "BR-001", requirements = {"NFR-001", "NFR-002"})
+    void gridsOwnFirstFetchLoadsAllFiftyVetsAndNoFurtherFetchOccurs() {
+        // 6 seed vets + 44 = exactly 50.
+        insertNumberedVets(MAX_FETCH - seedVetCount());
+
+        navigate(ViewVeterinariansView.class);
+        Grid<Vet> grid = vetsGrid();
+
+        // Step 2 + BR-001: the grid itself asks the backend for 50 vets per fetch, so the first
+        // fetch of a clinic with 50 vets returns all of them.
+        assertThat(grid.getPageSize()).isEqualTo(MAX_FETCH);
+        grid.getDataCommunicator().setViewportRange(0, MAX_FETCH);
+        roundTrip();
+
+        // Step 4 does not occur: from here on every vet read must come from the first fetch. Any
+        // further backend fetch would hit the unavailable table and replace the grid (A3).
+        breakVetsTable();
+        List<String> lastNames = new ArrayList<>();
+        for (int i = 0; i < MAX_FETCH; i++) {
+            lastNames.add(grid.getDataCommunicator().getItem(i).lastName());
+        }
+        roundTrip();
+
+        assertThat(lastNames).hasSize(MAX_FETCH).startsWith("Carter")
+                .endsWith("Zz" + pad(MAX_FETCH - 6));
+        assertTrue(find(Paragraph.class).withText(GENERIC_MESSAGE).all().isEmpty(),
+                "Expected no further fetch after the first one");
+        assertDoesNotThrow(() -> find(Grid.class).withId("vets-grid").single(),
+                "Expected the veterinarians grid to stay in place");
+    }
+
+    @Test
+    @UseCase(id = "UC-002", businessRules = "BR-001", requirements = {"NFR-001", "NFR-002"})
     void eachFetchReturnsAtMostFiftyVetsAndScrollingAppendsTheRest() {
         int total = 120;
         int added = total - seedVetCount();
@@ -132,7 +164,7 @@ class UC002ViewVeterinariansTest extends PetClinicTestBase {
         Grid<Vet> grid = vetsGrid();
 
         // BR-001: no page controls; every fetch returns at most 50 vets, whatever is asked for.
-        assertThat(grid.getPageSize()).isLessThanOrEqualTo(MAX_FETCH);
+        assertThat(grid.getPageSize()).isEqualTo(MAX_FETCH);
         assertThat(firstFetch(grid, total)).hasSize(MAX_FETCH);
         assertThat(fetch(grid, MAX_FETCH, total)).hasSize(MAX_FETCH);
         assertThat(fetch(grid, 2 * MAX_FETCH, total)).hasSize(total - 2 * MAX_FETCH);
