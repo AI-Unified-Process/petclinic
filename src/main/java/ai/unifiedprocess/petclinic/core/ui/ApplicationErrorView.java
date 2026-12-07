@@ -10,8 +10,7 @@ import org.slf4j.LoggerFactory;
 
 /**
  * UC-010 A2 Unexpected Error: any failure while a view is prepared, rendered
- * with the generic message inside the shell. UC-002 A2 shows this view when
- * the veterinarians cannot be retrieved during navigation.
+ * with the generic message inside the shell.
  */
 @ParentLayout(MainLayout.class)
 public class ApplicationErrorView extends ErrorShellView
