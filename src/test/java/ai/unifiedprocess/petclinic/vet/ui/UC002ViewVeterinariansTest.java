@@ -4,15 +4,31 @@ import ai.unifiedprocess.petclinic.PetClinicTestBase;
 import ai.unifiedprocess.petclinic.UseCase;
 import ai.unifiedprocess.petclinic.vet.domain.Vet;
 import ai.unifiedprocess.petclinic.welcome.ui.ViewWelcomePageView;
+import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.UI;
+import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.checkbox.Checkbox;
+import com.vaadin.flow.component.combobox.ComboBox;
+import com.vaadin.flow.component.dialog.Dialog;
+import com.vaadin.flow.component.grid.contextmenu.GridContextMenu;
 import com.vaadin.flow.component.grid.Grid;
+import com.vaadin.flow.component.html.Anchor;
 import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.Paragraph;
+import com.vaadin.flow.component.menubar.MenuBar;
+import com.vaadin.flow.component.select.Select;
 import com.vaadin.flow.component.sidenav.SideNav;
 import com.vaadin.flow.component.sidenav.SideNavItem;
 import com.vaadin.flow.data.provider.DataProvider;
+import com.vaadin.flow.component.textfield.IntegerField;
+import com.vaadin.flow.component.textfield.NumberField;
+import com.vaadin.flow.component.textfield.TextField;
+import com.vaadin.flow.component.upload.Upload;
 import com.vaadin.flow.data.provider.Query;
+import com.vaadin.flow.router.RouterLink;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Stream;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -150,6 +166,58 @@ class UC002ViewVeterinariansTest extends PetClinicTestBase {
     }
 
     @Test
+    @UseCase(id = "UC-002", businessRules = "BR-001", requirements = "NFR-001")
+    void gridHasNoPageControls() {
+        insertAddedVets();
+        navigate(ViewVeterinariansView.class);
+        Grid<Vet> grid = vetsGrid();
+
+        // 126 vets, more than one fetch holds: still no control to page through them.
+        assertEquals(126, test(grid).size());
+        assertEquals(List.of(), controlsInView(),
+                "Expected no page controls (buttons, links, page number or page size fields)");
+        assertTrue(grid.getFooterRows().isEmpty(), "Expected no paging footer");
+    }
+
+    @Test
+    @UseCase(id = "UC-002", requirements = "C-011")
+    void viewOffersNoMaintenanceOfVetsOrSpecialties() {
+        navigate(ViewVeterinariansView.class);
+        Grid<Vet> grid = vetsGrid();
+
+        // No add, edit or delete control for vets or specialties.
+        assertEquals(List.of(), controlsInView(), "Expected no add, edit or delete controls");
+        assertTrue(findInView(GridContextMenu.class).all().isEmpty(), "Expected no row context menu");
+        assertEquals(null, grid.getEditor().getBinder(), "Expected no inline editor");
+
+        // Clicking or double-clicking a vet opens no form and leaves the view.
+        test(grid).clickRow(1);
+        test(grid).doubleClickRow(1);
+        assertTrue(find(Dialog.class).all().isEmpty(), "Expected no edit dialog");
+        assertEquals("vets", UI.getCurrent().getInternals().getActiveViewLocation().getPath());
+        assertEquals(List.of(), controlsInView(), "Expected no edit controls after selecting a vet");
+    }
+
+    @Test
+    @UseCase(id = "UC-002")
+    void loadingAndScrollingModifiesNoData() {
+        insertAddedVets();
+        Map<String, List<Map<String, Object>>> before = vetData();
+
+        navigate(ViewVeterinariansView.class);
+        Grid<Vet> grid = vetsGrid();
+        // Step 4: scroll to the end, which loads every chunk.
+        grid.getDataCommunicator().setViewportRange(50, 50);
+        roundTrip();
+        grid.getDataCommunicator().setViewportRange(100, 26);
+        roundTrip();
+        assertEquals("Vet120", test(grid).getCellText(125, 1));
+
+        // Success postcondition: no data is modified.
+        assertEquals(before, vetData());
+    }
+
+    @Test
     @UseCase(id = "UC-002", businessRules = "BR-003", requirements = "C-010")
     void veterinariansViewIsReachableWithoutLogin() {
         // No authentication is performed (UC-001 BR-001).
@@ -223,6 +291,24 @@ class UC002ViewVeterinariansTest extends PetClinicTestBase {
     @SuppressWarnings("unchecked")
     private Grid<Vet> vetsGrid() {
         return find(Grid.class).single();
+    }
+
+    /** Every control in the view that could page, add, edit or delete. */
+    private List<Component> controlsInView() {
+        return Stream.of(Button.class, Anchor.class, RouterLink.class, Select.class, ComboBox.class,
+                        IntegerField.class, NumberField.class, TextField.class, Checkbox.class,
+                        Upload.class, MenuBar.class)
+                .<Component>flatMap(type -> findInView(type).all().stream())
+                .toList();
+    }
+
+    /** The full content of the tables UC-002 reads, in a stable order. */
+    private Map<String, List<Map<String, Object>>> vetData() {
+        return Map.of(
+                "vets", jdbcClient.sql("SELECT * FROM vets ORDER BY id").query().listOfRows(),
+                "specialties", jdbcClient.sql("SELECT * FROM specialties ORDER BY id").query().listOfRows(),
+                "vet_specialties", jdbcClient.sql(
+                        "SELECT * FROM vet_specialties ORDER BY vet_id, specialty_id").query().listOfRows());
     }
 
     private List<List<String>> rows(Grid<Vet> grid) {
