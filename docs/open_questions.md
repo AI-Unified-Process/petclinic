@@ -76,3 +76,11 @@ UC-007 BR-001 keeps pet names unique per owner on creation; UC-008 did not say w
 **Answer:** Yes, the rule holds on update as well.
 **Answered by:** Clinic Manager, 2026-10-25
 **Resolved in:** UC-008 BR-001
+
+## OQ-006: test
+
+**Element:** UC-001  
+**Raised by:** Simon Martinelli, 2026-12-08  
+**Blocking:** No  
+**Status:** Open  
+**Assigned to:** Simon Martinelli  
