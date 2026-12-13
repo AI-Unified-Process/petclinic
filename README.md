@@ -29,10 +29,11 @@ The repository has two branches, marking the beginning and the end of the demo.
 | `start` | The state right after reverse-engineering the original Spring PetClinic. All ten use cases are specified in [`docs/`](docs/), but only UC-001 (welcome page) is built. **This is where the live demo begins.** |
 | `main`  | The end state: every use case implemented against those specifications, covered by server-side view tests and a Playwright end-to-end journey.                            |
 
-`main` is a single commit on top of `start`, so the whole demo is one diff:
+`main` began as a single commit on top of `start`. Both branches have moved on since (dependency updates and
+fixes), so compare the source trees to see what the demo built:
 
 ```bash
-git diff start main
+git diff start main -- src docs
 ```
 
 To follow along yourself, start from the beginning:
