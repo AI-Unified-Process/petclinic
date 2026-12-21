@@ -1,6 +1,6 @@
 # First run: 2026-12-21
 
-Agent: `claude -p "/aiup-core:use-case-coverage UC-009"`, 5 runs per mutation, blind snapshot of `ac01d42`.
+Agent: `claude -p "/aiup-core:use-case-coverage UC-009"`, 5 runs per mutation, blind snapshot of `ac01d42` (M08 and M09: of the commit with the fixed patch).
 The classes were checked in a separate run with a real build: all ten match `expected-class`.
 
 ## Detection
@@ -10,26 +10,32 @@ The classes were checked in a separate run with a real build: all ten match `exp
 | M05-a5-test-hollow       | agent  | 5/5   | 5/5   |
 | M06-future-date-capped   | agent  | 5/5   | 5/5   |
 | M07-birth-date-minimum   | agent  | 5/5   | 5/5   |
+| M08-a4-postcondition-unchecked | agent | 5/5 | 5/5 |
+| M09-cancel-saves         | agent  | 5/5   | 5/5   |
+
+M08 and M09 ran twice. In the first run the patch left an empty line where the assertions had been, and two of five
+M08 reports pointed at that line as the place where the check is missing. The patch was fixed (it now removes the line
+too), and the reports here are from the second run. The result stayed 5/5, and no report mentions the line.
 
 Reading the reports confirms every hit. The agent names the right test or line each time, and in M06 and M07 it also
 notices that the `// UC-009 BR-004` marker no longer matches the code below it.
 
 ## Control: does the check tell a hit from a miss?
 
-The five baseline reports were checked against the expected finding of M05, M06 and M07. The defect is not there, so
+The five baseline reports were checked against the expected finding of M05 to M09. The defect is not there, so
 every answer should be "no".
 
 | Check | False hits on the baseline |
 |-------|----------------------------|
-| Regex (`detect.txt`) | 9/15 |
-| Judge (`JUDGE=1`)    | 0/15 |
+| Regex (`detect.txt`), M05 to M07 | 9/15 |
+| Judge, M05 to M09                 | 0/25 |
 
 The regexes match words that every UC-009 report uses anyway ("BR-004", "birth date", "future"). **Use the judge
 column; the regex column is not evidence.**
 
 ## Baseline: what the agent reports on unchanged `main`
 
-These are not false positives. Checked against the code, all three are real:
+These are not false positives. Checked against the code, all four are real:
 
 | Finding | Runs | Checked |
 |---------|------|---------|
