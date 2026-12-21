@@ -32,6 +32,14 @@ catch a lot without any agent. So every mutation belongs to one of three classes
 | M07-birth-date-minimum            | agent    | Code rejects dates before the birth date, and that test is deleted      |
 | M08-a4-postcondition-unchecked    | agent    | A4 test no longer checks that no visit was recorded                     |
 | M09-cancel-saves                  | agent    | Cancel records the visit, and the A4 test does not notice               |
+| M10-length-off-by-one             | agent    | The length constant is 254; code, tests and message all follow it       |
+| M11-trailing-spaces-kept          | agent    | Only leading spaces are removed; the BR-007 test pads only the front    |
+| M12-same-date-order               | agent    | The visit form sorts same-date visits by description (cited UC-005 BR-001) |
+| M13-whitespace-test-uses-empty    | agent    | The whitespace test enters an empty string; all assertions stay         |
+| M14-length-error-without-limit    | agent    | The A5 message no longer states the limit; the test asserts the new one |
+
+M01 to M09 are easy: the code contradicts a marker comment, or a test lost its assertions. M10 to M14 are harder: code
+and test agree with each other, and only the spec shows the defect.
 
 The class in each `expected-class` file is a prediction. The runner checks it with a real build and marks a
 difference with ⚠.
