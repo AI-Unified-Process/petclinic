@@ -8,14 +8,15 @@
 #   2. classifies the mutation with a real build: does a sensor fail, does a
 #      test fail, or does everything stay green,
 #   3. runs the agent RUNS times in that snapshot and keeps every report,
-#   4. checks each report against the expected finding (detect.txt).
+#   4. lets a separate model call judge each report against the expected
+#      finding (mutation.md); the regexes in detect.txt are only a hint.
 #
 # Usage:  mutations/run.sh [M05 M06 ...]      (default: all)
 #
 # Environment:
 #   RUNS=5            agent runs per mutation
 #   SKIP_BUILD=1      skip step 2 (no Docker needed, but no classification)
-#   JUDGE=1           also let a separate model call judge each report
+#   JUDGE=0           skip the judge (no model calls, regex hint only)
 #   AGENT_CMD=...     the agent call, run inside the snapshot
 #   OUT=...           result folder (default: mutations/results/<timestamp>)
 
@@ -35,8 +36,8 @@ summary="$OUT/summary.md"
     echo
     echo "Commit: \`$(git -C "$repo" rev-parse --short HEAD)\`, runs per mutation: $RUNS"
     echo
-    echo "| Mutation | Expected class | Actual class | Hits | Judge |"
-    echo "|----------|----------------|--------------|------|-------|"
+    echo "| Mutation | Expected class | Actual class | Judge | Regex (hint) |"
+    echo "|----------|----------------|--------------|-------|--------------|"
 } > "$summary"
 
 snapshot() {   # $1 mutation folder, $2 target folder
@@ -117,14 +118,15 @@ for m in "$mutdir"/M*/; do
         report="$logs/run-$i.md"
         (cd "$work" && eval "$AGENT_CMD") > "$report" 2>&1 || true
         if [ -f "$m/detect.txt" ] && detects "$m/detect.txt" "$report"; then hits=$((hits + 1)); fi
-        if [ "${JUDGE:-0}" = "1" ] && [ -f "$m/detect.txt" ]; then
+        if [ "${JUDGE:-1}" = "1" ] && [ -f "$m/mutation.md" ] && [ "$expected" != "none" ]; then
             [ "$(judge "$m/mutation.md" "$report")" = "HIT" ] && judged=$((judged + 1))
         fi
     done
 
     if [ -f "$m/detect.txt" ]; then hitcol="$hits/$RUNS"; else hitcol="review reports"; fi
-    judgecol="-"; [ "${JUDGE:-0}" = "1" ] && [ -f "$m/detect.txt" ] && judgecol="$judged/$RUNS"
-    echo "| $name | $expected | $actual$flag | $hitcol | $judgecol |" >> "$summary"
+    judgecol="-"; [ "${JUDGE:-1}" = "1" ] && [ "$expected" != "none" ] && judgecol="$judged/$RUNS"
+    [ "$expected" = "none" ] && judgecol="review reports"
+    echo "| $name | $expected | $actual$flag | $judgecol | $hitcol |" >> "$summary"
     rm -rf "$(dirname "$work")"
 done
 

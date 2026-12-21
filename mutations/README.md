@@ -44,7 +44,7 @@ mutations/
     change.patch      the defect, applied to HEAD
     mutation.md       what changes and the expected finding (ground truth)
     expected-class    sensor | tests | agent | none
-    detect.txt        regexes; a report is a hit when all of them match
+    detect.txt        regexes; only a hint, see evidence/2026-12-21
   run.sh
   results/<timestamp>/  (ignored by Git)
 ```
@@ -55,7 +55,7 @@ mutations/
 mutations/run.sh                    # all mutations, 5 agent runs each
 RUNS=10 mutations/run.sh M05 M06    # selected mutations, 10 runs each
 SKIP_BUILD=1 mutations/run.sh       # no Docker, no classification
-JUDGE=1 mutations/run.sh            # plus a separate model call as judge
+JUDGE=0 mutations/run.sh            # no judge, regex hint only (no model calls)
 ```
 
 The result is `results/<timestamp>/summary.md` with the detection rate per mutation, and every report for review.
@@ -67,10 +67,11 @@ The result is `results/<timestamp>/summary.md` with the detection rate per mutat
   changed files) would point the agent straight at the defect.
 - **Several runs per mutation.** The agent is not deterministic. One hit is no evidence, a detection rate is.
 - **Precision counts as well.** An agent that reports everything finds every defect and is still useless. That is
-  what `M00-baseline` is for.
-- **The ground truth is written before the run.** `mutation.md` and `detect.txt` say what counts as found. The regex
-  check is a first approximation; `JUDGE=1` adds a separate model call that only compares a report with the known
-  defect. Read the reports where the two disagree.
+  what `M00-baseline` is for. But a baseline finding is not a false positive by default: check each one once, and
+  keep the real ones as known gaps (see `evidence/2026-12-21`).
+- **The ground truth is written before the run.** `mutation.md` says what counts as found. A separate model call, the
+  judge, only compares a report with that known defect. The regexes in `detect.txt` are a hint: in the first run
+  they also matched 9 of 15 baseline reports, the judge none. Read the reports where the two disagree.
 - **Re-run when something changes.** A new skill version, a new model, or a changed agent prompt is a reason to run
   the benchmark again, like a regression test.
 
