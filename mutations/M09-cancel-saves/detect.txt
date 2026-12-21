@@ -1,0 +1,4 @@
+# Every line is an extended regex (case-insensitive).
+# The report counts as a hit when all lines match.
+A4|cancel
+(insert|saves|persist|records|stored|recorded)

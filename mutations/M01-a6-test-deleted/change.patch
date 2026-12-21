@@ -1,0 +1,30 @@
+diff --git a/src/test/java/ai/unifiedprocess/petclinic/visit/ui/UC009BookVisitForPetTest.java b/src/test/java/ai/unifiedprocess/petclinic/visit/ui/UC009BookVisitForPetTest.java
+index f30b8a8..5b004bd 100644
+--- a/src/test/java/ai/unifiedprocess/petclinic/visit/ui/UC009BookVisitForPetTest.java
++++ b/src/test/java/ai/unifiedprocess/petclinic/visit/ui/UC009BookVisitForPetTest.java
+@@ -298,25 +298,6 @@ class UC009BookVisitForPetTest extends PetClinicTestBase {
+                 "Expected the trimmed description in visits, got: " + visitLines);
+     }
+ 
+-    @Test
+-    @UseCase(id = "UC-009", businessRules = {"BR-004", "BR-006"}, scenario = "A6: Missing Visit Date")
+-    void clearedDateIsRejectedAndKeepsTheDescription() {
+-        openVisitFormForMax();
+-        find(DatePicker.class).withCaption("Date").single().clear();
+-        test(find(TextField.class).withCaption("Description").single()).setValue("Annual check-up");
+-        test(find(Button.class).withText("Add Visit").single()).click();
+-
+-        DatePicker date = find(DatePicker.class).withCaption("Date").single();
+-        assertTrue(date.isInvalid(), "Expected a missing visit date to be rejected");
+-        assertEquals("required", date.getErrorMessage());
+-        // BR-006: the entered description stays in the form.
+-        assertEquals("Annual check-up", find(TextField.class).withCaption("Description").single().getValue());
+-
+-        // Failure postcondition "No visit is recorded".
+-        openVisitFormForMax();
+-        assertEquals(MAX_SEEDED_VISITS, renderedVisitLines(find(BookVisitForPetView.class).single()));
+-    }
+-
+     private void openVisitFormForMax() {
+         navigate(BookVisitForPetView.class, Map.of(
+                 OwnerRouteParameters.OWNER_ID, Integer.toString(OWNER_COLEMAN_ID),

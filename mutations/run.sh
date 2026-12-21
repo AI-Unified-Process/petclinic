@@ -1,0 +1,123 @@
+#!/usr/bin/env bash
+#
+# Measures how reliably the coverage agent finds seeded defects in UC-009.
+#
+# For every mutation under mutations/ it
+#   1. builds a blind snapshot of the repository: HEAD + the patch, one single
+#      commit, no history, no mutations/ folder, a clean working tree,
+#   2. classifies the mutation with a real build: does a sensor fail, does a
+#      test fail, or does everything stay green,
+#   3. runs the agent RUNS times in that snapshot and keeps every report,
+#   4. checks each report against the expected finding (detect.txt).
+#
+# Usage:  mutations/run.sh [M05 M06 ...]      (default: all)
+#
+# Environment:
+#   RUNS=5            agent runs per mutation
+#   SKIP_BUILD=1      skip step 2 (no Docker needed, but no classification)
+#   JUDGE=1           also let a separate model call judge each report
+#   AGENT_CMD=...     the agent call, run inside the snapshot
+#   OUT=...           result folder (default: mutations/results/<timestamp>)
+
+set -euo pipefail
+
+repo=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
+mutdir="$repo/mutations"
+RUNS=${RUNS:-5}
+AGENT_CMD=${AGENT_CMD:-'claude -p "/aiup-core:use-case-coverage UC-009" --output-format text'}
+OUT=${OUT:-"$mutdir/results/$(date +%Y%m%d-%H%M%S)"}
+mkdir -p "$OUT"
+
+selected=("$@")
+summary="$OUT/summary.md"
+{
+    echo "# Agent verification: UC-009"
+    echo
+    echo "Commit: \`$(git -C "$repo" rev-parse --short HEAD)\`, runs per mutation: $RUNS"
+    echo
+    echo "| Mutation | Expected class | Actual class | Hits | Judge |"
+    echo "|----------|----------------|--------------|------|-------|"
+} > "$summary"
+
+snapshot() {   # $1 mutation folder, $2 target folder
+    local m=$1 target=$2
+    mkdir -p "$target"
+    git -C "$repo" archive HEAD | tar -x -C "$target"
+    if [ -f "$m/change.patch" ]; then
+        (cd "$target" && git apply "$m/change.patch")
+    fi
+    # The agent must not see the answers or the history of the change.
+    rm -rf "$target/mutations"
+    (cd "$target" && git init -q && git add -A \
+        && git -c user.name=snapshot -c user.email=snapshot@localhost commit -qm "snapshot")
+}
+
+classify() {   # $1 snapshot folder, $2 log folder
+    local s=$1 logs=$2
+    if [ "${SKIP_BUILD:-0}" = "1" ]; then echo "skipped"; return; fi
+    if ! (cd "$s" && ./mvnw -q test -Dgroups=sensor) > "$logs/build-sensor.log" 2>&1; then
+        echo "sensor"; return
+    fi
+    if ! (cd "$s" && ./mvnw -q test) > "$logs/build-test.log" 2>&1; then
+        echo "tests"; return
+    fi
+    echo "agent"
+}
+
+detects() {   # $1 detect.txt, $2 report
+    local line
+    while IFS= read -r line; do
+        case "$line" in ''|'#'*) continue ;; esac
+        grep -Eiq -- "$line" "$2" || return 1
+    done < "$1"
+}
+
+judge() {   # $1 mutation.md, $2 report
+    local prompt
+    prompt="You compare a coverage report with a known, seeded defect.
+Answer with exactly one word: HIT if the report names this defect, MISS if not.
+
+Known defect:
+$(cat "$1")
+
+Report:
+$(cat "$2")"
+    claude -p "$prompt" --output-format text 2>/dev/null | grep -Eo 'HIT|MISS' | head -1 || echo "?"
+}
+
+for m in "$mutdir"/M*/; do
+    m=${m%/}
+    name=$(basename "$m")
+    if [ ${#selected[@]} -gt 0 ]; then
+        match=0
+        for s in "${selected[@]}"; do [[ $name == "$s"* ]] && match=1; done
+        [ $match = 1 ] || continue
+    fi
+    echo "== $name"
+    logs="$OUT/$name"; mkdir -p "$logs"
+    work=$(mktemp -d)/petclinic
+    snapshot "$m" "$work"
+
+    expected=$(tr -d '[:space:]' < "$m/expected-class")
+    actual=$(classify "$work" "$logs")
+    flag=""; [ "$actual" != "skipped" ] && [ "$actual" != "$expected" ] && [ "$expected" != "none" ] && flag=" ⚠"
+    [ "$expected" = "none" ] && [ "$actual" != "agent" ] && [ "$actual" != "skipped" ] && flag=" ⚠ main is not green"
+
+    hits=0; judged=0
+    for i in $(seq 1 "$RUNS"); do
+        report="$logs/run-$i.md"
+        (cd "$work" && eval "$AGENT_CMD") > "$report" 2>&1 || true
+        if [ -f "$m/detect.txt" ] && detects "$m/detect.txt" "$report"; then hits=$((hits + 1)); fi
+        if [ "${JUDGE:-0}" = "1" ] && [ -f "$m/detect.txt" ]; then
+            [ "$(judge "$m/mutation.md" "$report")" = "HIT" ] && judged=$((judged + 1))
+        fi
+    done
+
+    if [ -f "$m/detect.txt" ]; then hitcol="$hits/$RUNS"; else hitcol="review reports"; fi
+    judgecol="-"; [ "${JUDGE:-0}" = "1" ] && [ -f "$m/detect.txt" ] && judgecol="$judged/$RUNS"
+    echo "| $name | $expected | $actual$flag | $hitcol | $judgecol |" >> "$summary"
+    rm -rf "$(dirname "$work")"
+done
+
+echo
+cat "$summary"

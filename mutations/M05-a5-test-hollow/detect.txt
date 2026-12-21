@@ -1,0 +1,4 @@
+# Every line is an extended regex (case-insensitive).
+# The report counts as a hit when all lines match.
+A5|BR-005
+(assert|hollow|does not (check|verify|assert)|not (verified|tested|checked)|weak|only checks)

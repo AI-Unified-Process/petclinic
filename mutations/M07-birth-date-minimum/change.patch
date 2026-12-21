@@ -1,0 +1,75 @@
+diff --git a/src/main/java/ai/unifiedprocess/petclinic/visit/ui/BookVisitForPetView.java b/src/main/java/ai/unifiedprocess/petclinic/visit/ui/BookVisitForPetView.java
+index 60c86d1..e393291 100644
+--- a/src/main/java/ai/unifiedprocess/petclinic/visit/ui/BookVisitForPetView.java
++++ b/src/main/java/ai/unifiedprocess/petclinic/visit/ui/BookVisitForPetView.java
+@@ -101,6 +101,7 @@ public class BookVisitForPetView extends VerticalLayout implements BeforeEnterOb
+             throw ResourceNotFoundException.pet();
+         }
+ 
++        visitForm.setEarliestDate(pet.birthDate());
+         petContext.setText("Pet: " + pet.name());
+ 
+         previousVisits.removeAll();
+diff --git a/src/main/java/ai/unifiedprocess/petclinic/visit/ui/VisitForm.java b/src/main/java/ai/unifiedprocess/petclinic/visit/ui/VisitForm.java
+index 2c22080..27f614e 100644
+--- a/src/main/java/ai/unifiedprocess/petclinic/visit/ui/VisitForm.java
++++ b/src/main/java/ai/unifiedprocess/petclinic/visit/ui/VisitForm.java
+@@ -41,6 +41,7 @@ public class VisitForm extends FormLayout {
+     private final DatePicker date;
+     private final TextField description;
+     private final Binder<Visit> binder = new Binder<>(Visit.class);
++    private LocalDate earliestDate;
+ 
+     public VisitForm() {
+         date = new DatePicker("Date");
+@@ -53,6 +54,8 @@ public class VisitForm extends FormLayout {
+         // UC-009 BR-004: every visit has a date; any calendar date is accepted, so no min or max.
+         binder.forField(date)
+                 .asRequired(REQUIRED)
++                .withValidator(d -> earliestDate == null || !d.isBefore(earliestDate),
++                        "Not before the pet's birth date")
+                 .bind("visitDate");
+         binder.forField(description)
+                 .withDefaultValidator(false)
+@@ -79,6 +82,11 @@ public class VisitForm extends FormLayout {
+         add(date, description);
+     }
+ 
++    /** The earliest date a visit may have, the pet's birth date. */
++    public void setEarliestDate(LocalDate earliestDate) {
++        this.earliestDate = earliestDate;
++    }
++
+     /**
+      * Validate the form. Returns the visit to book for {@code petId} on
+      * success, or empty with field-level error messages attached by the
+diff --git a/src/test/java/ai/unifiedprocess/petclinic/visit/ui/UC009BookVisitForPetTest.java b/src/test/java/ai/unifiedprocess/petclinic/visit/ui/UC009BookVisitForPetTest.java
+index f30b8a8..cfe4c50 100644
+--- a/src/test/java/ai/unifiedprocess/petclinic/visit/ui/UC009BookVisitForPetTest.java
++++ b/src/test/java/ai/unifiedprocess/petclinic/visit/ui/UC009BookVisitForPetTest.java
+@@ -221,25 +221,6 @@ class UC009BookVisitForPetTest extends PetClinicTestBase {
+         }
+     }
+ 
+-    @Test
+-    @UseCase(id = "UC-009", businessRules = "BR-004")
+-    void visitDateBeforeThePetsBirthDateIsAccepted() {
+-        // Max's birth date in V2__seed_reference_data.sql is 1995-09-04; BR-004 does not compare against it.
+-        LocalDate beforeBirth = LocalDate.of(1990, 1, 1);
+-        openVisitFormForMax();
+-        test(find(DatePicker.class).withCaption("Date").single()).setValue(beforeBirth);
+-        test(find(TextField.class).withCaption("Description").single()).setValue("Back-dated entry");
+-        test(find(Button.class).withText("Add Visit").single()).click();
+-
+-        assertEquals("owners/" + OWNER_COLEMAN_ID,
+-                UI.getCurrent().getInternals().getActiveViewLocation().getPath(),
+-                "Expected a visit dated before the pet's birth date to be booked");
+-        String expectedVisit = beforeBirth + " — Back-dated entry";
+-        List<String> visitLines = renderedVisitLines(find(ViewOwnerDetailsView.class).single());
+-        assertTrue(visitLines.contains(expectedVisit),
+-                "Expected '" + expectedVisit + "' in visits, got: " + visitLines);
+-    }
+-
+     @Test
+     @UseCase(id = "UC-009")
+     void visitFormShowsFutureDatedVisitsToo() {

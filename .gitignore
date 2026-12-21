@@ -11,3 +11,6 @@ src/main/frontend/index.html
 
 # macOS Finder metadata
 .DS_Store
+
+# Agent verification results
+mutations/results/

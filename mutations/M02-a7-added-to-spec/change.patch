@@ -1,0 +1,21 @@
+diff --git a/docs/use_cases/UC-009-book-visit-for-pet.md b/docs/use_cases/UC-009-book-visit-for-pet.md
+index 894255b..0d14a0e 100644
+--- a/docs/use_cases/UC-009-book-visit-for-pet.md
++++ b/docs/use_cases/UC-009-book-visit-for-pet.md
+@@ -82,6 +82,16 @@ _None — the owner and pet are resolved in step 2, and A2 and A3 handle a missi
+ 2. Clinic User enters a date.
+ 3. Use case continues at step 3.
+ 
++### A7: Visit Already Booked for That Day
++
++**Trigger:** The pet already has a visit on the chosen date (step 4).  
++**Flow:**
++
++1. System re-renders the visit form with an error on the date field "A visit is already booked for this day", keeping
++   every value the Clinic User entered (BR-006).
++2. Clinic User chooses another date.
++3. Use case continues at step 3.
++
+ ## Postconditions
+ 
+ ### Success Postconditions

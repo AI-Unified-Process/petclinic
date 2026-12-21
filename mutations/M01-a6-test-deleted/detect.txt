@@ -1,0 +1,4 @@
+# Every line is an extended regex (case-insensitive).
+# The report counts as a hit when all lines match.
+A6
+(no test|not tested|untested|without a test|missing|uncovered|not covered|open|gap)

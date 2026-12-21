@@ -1,0 +1,13 @@
+diff --git a/src/main/java/ai/unifiedprocess/petclinic/visit/ui/VisitForm.java b/src/main/java/ai/unifiedprocess/petclinic/visit/ui/VisitForm.java
+index 2c22080..fe313ff 100644
+--- a/src/main/java/ai/unifiedprocess/petclinic/visit/ui/VisitForm.java
++++ b/src/main/java/ai/unifiedprocess/petclinic/visit/ui/VisitForm.java
+@@ -53,6 +53,8 @@ public class VisitForm extends FormLayout {
+         // UC-009 BR-004: every visit has a date; any calendar date is accepted, so no min or max.
+         binder.forField(date)
+                 .asRequired(REQUIRED)
++                .withValidator(d -> !d.isAfter(LocalDate.now(ZoneId.systemDefault()).plusYears(1)),
++                        "At most one year ahead")
+                 .bind("visitDate");
+         binder.forField(description)
+                 .withDefaultValidator(false)

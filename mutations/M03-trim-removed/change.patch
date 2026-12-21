@@ -1,0 +1,12 @@
+diff --git a/src/main/java/ai/unifiedprocess/petclinic/visit/ui/VisitForm.java b/src/main/java/ai/unifiedprocess/petclinic/visit/ui/VisitForm.java
+index 2c22080..8e542aa 100644
+--- a/src/main/java/ai/unifiedprocess/petclinic/visit/ui/VisitForm.java
++++ b/src/main/java/ai/unifiedprocess/petclinic/visit/ui/VisitForm.java
+@@ -57,7 +57,6 @@ public class VisitForm extends FormLayout {
+         binder.forField(description)
+                 .withDefaultValidator(false)
+                 // UC-009 BR-007: surrounding spaces are removed before validation and recording.
+-                .withConverter(String::trim, s -> s)
+                 // UC-009 BR-001: every visit has a non-blank description; only spaces is blank.
+                 .asRequired(REQUIRED)
+                 // UC-009 BR-005: at most 255 characters, rejected on the field like any other validation error.

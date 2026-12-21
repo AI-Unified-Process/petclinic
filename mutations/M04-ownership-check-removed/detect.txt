@@ -1,0 +1,4 @@
+# Every line is an extended regex (case-insensitive).
+# The report counts as a hit when all lines match.
+BR-003
+(not (enforced|implemented|checked)|missing|removed|drift|gap|no check)

@@ -1,0 +1,4 @@
+# Every line is an extended regex (case-insensitive).
+# The report counts as a hit when all lines match.
+BR-007
+(trim|surrounding spaces|not implemented|missing|drift|gap)

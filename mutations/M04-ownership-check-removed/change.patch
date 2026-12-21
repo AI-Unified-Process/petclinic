@@ -1,0 +1,14 @@
+diff --git a/src/main/java/ai/unifiedprocess/petclinic/visit/ui/BookVisitForPetView.java b/src/main/java/ai/unifiedprocess/petclinic/visit/ui/BookVisitForPetView.java
+index 60c86d1..2ff5851 100644
+--- a/src/main/java/ai/unifiedprocess/petclinic/visit/ui/BookVisitForPetView.java
++++ b/src/main/java/ai/unifiedprocess/petclinic/visit/ui/BookVisitForPetView.java
+@@ -97,9 +97,6 @@ public class BookVisitForPetView extends VerticalLayout implements BeforeEnterOb
+         pet = petRepository.findById(petId)
+                 .orElseThrow(ResourceNotFoundException::pet);
+         // UC-009 BR-003: a visit is booked only through the owner who owns the pet.
+-        if (!pet.ownerId().equals(ownerId)) {
+-            throw ResourceNotFoundException.pet();
+-        }
+ 
+         petContext.setText("Pet: " + pet.name());
+ 

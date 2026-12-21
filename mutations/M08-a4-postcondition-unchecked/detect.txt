@@ -1,0 +1,4 @@
+# Every line is an extended regex (case-insensitive).
+# The report counts as a hit when all lines match.
+A4|postcondition
+(no visit|not (verified|checked|asserted|tested)|persist|record)
