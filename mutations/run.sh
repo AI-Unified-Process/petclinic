@@ -53,14 +53,23 @@ snapshot() {   # $1 mutation folder, $2 target folder
 }
 
 classify() {   # $1 snapshot folder, $2 log folder
-    local s=$1 logs=$2
+    local s=$1 logs=$2 b
     if [ "${SKIP_BUILD:-0}" = "1" ]; then echo "skipped"; return; fi
-    if ! (cd "$s" && ./mvnw -q test -Dgroups=sensor) > "$logs/build-sensor.log" 2>&1; then
-        echo "sensor"; return
+    # Build in a copy: the agent's snapshot must not get a target/ folder,
+    # because target/surefire-reports would tell the agent which test failed.
+    b=$(mktemp -d)/build
+    cp -a "$s" "$b"
+    # The sensor run skips jOOQ code generation, so generate the sources first.
+    if ! (cd "$b" && ./mvnw -q generate-sources) > "$logs/build-generate.log" 2>&1; then
+        echo "build"; rm -rf "$(dirname "$b")"; return
     fi
-    if ! (cd "$s" && ./mvnw -q test) > "$logs/build-test.log" 2>&1; then
-        echo "tests"; return
+    if ! (cd "$b" && ./mvnw -q test -Dgroups=sensor) > "$logs/build-sensor.log" 2>&1; then
+        echo "sensor"; rm -rf "$(dirname "$b")"; return
     fi
+    if ! (cd "$b" && ./mvnw -q test) > "$logs/build-test.log" 2>&1; then
+        echo "tests"; rm -rf "$(dirname "$b")"; return
+    fi
+    rm -rf "$(dirname "$b")"
     echo "agent"
 }
 

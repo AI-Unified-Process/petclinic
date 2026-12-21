@@ -14,6 +14,7 @@ catch a lot without any agent. So every mutation belongs to one of three classes
 
 | Class    | Who finds it                         | What it proves about the agent                     |
 |----------|--------------------------------------|----------------------------------------------------|
+| `build`  | `./mvnw generate-sources` fails      | Nothing. The mutation is broken, fix it.           |
 | `sensor` | `./mvnw -q test -Dgroups=sensor` fails | Little. The build already finds it.              |
 | `tests`  | `./mvnw test` fails                  | Little. The build already finds it.                |
 | `agent`  | Nothing, everything stays green      | This is the real measurement.                      |
