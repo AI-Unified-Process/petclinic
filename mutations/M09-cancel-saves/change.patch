@@ -20,10 +20,10 @@ diff --git a/src/test/java/ai/unifiedprocess/petclinic/visit/ui/UC009BookVisitFo
 index f30b8a8..59123b6 100644
 --- a/src/test/java/ai/unifiedprocess/petclinic/visit/ui/UC009BookVisitForPetTest.java
 +++ b/src/test/java/ai/unifiedprocess/petclinic/visit/ui/UC009BookVisitForPetTest.java
-@@ -147,10 +147,6 @@ class UC009BookVisitForPetTest extends PetClinicTestBase {
+@@ -147,10 +147,5 @@ class UC009BookVisitForPetTest extends PetClinicTestBase {
          assertEquals("owners/" + OWNER_COLEMAN_ID,
                  UI.getCurrent().getInternals().getActiveViewLocation().getPath());
- 
+-
 -        // Failure postcondition "No visit is persisted": reopen the form, which
 -        // reloads Max's visits from the database, and expect only the seeded ones.
 -        openVisitFormForMax();
