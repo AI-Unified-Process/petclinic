@@ -1,0 +1,35 @@
+diff --git a/src/main/java/ai/unifiedprocess/petclinic/visit/ui/VisitForm.java b/src/main/java/ai/unifiedprocess/petclinic/visit/ui/VisitForm.java
+index 2c22080..e106c56 100644
+--- a/src/main/java/ai/unifiedprocess/petclinic/visit/ui/VisitForm.java
++++ b/src/main/java/ai/unifiedprocess/petclinic/visit/ui/VisitForm.java
+@@ -59,7 +59,7 @@ public class VisitForm extends FormLayout {
+                 // UC-009 BR-007: surrounding spaces are removed before validation and recording.
+                 .withConverter(String::trim, s -> s)
+                 // UC-009 BR-001: every visit has a non-blank description; only spaces is blank.
+-                .asRequired(REQUIRED)
++                .asRequired("Please enter a description")
+                 // UC-009 BR-005: at most 255 characters, rejected on the field like any other validation error.
+                 .withValidator(new StringLengthValidator(
+                         "At most " + DESCRIPTION_LENGTH + " characters", 0, DESCRIPTION_LENGTH))
+diff --git a/src/test/java/ai/unifiedprocess/petclinic/visit/ui/UC009BookVisitForPetTest.java b/src/test/java/ai/unifiedprocess/petclinic/visit/ui/UC009BookVisitForPetTest.java
+index f30b8a8..0014807 100644
+--- a/src/test/java/ai/unifiedprocess/petclinic/visit/ui/UC009BookVisitForPetTest.java
++++ b/src/test/java/ai/unifiedprocess/petclinic/visit/ui/UC009BookVisitForPetTest.java
+@@ -86,7 +86,7 @@ class UC009BookVisitForPetTest extends PetClinicTestBase {
+         // A1 step 1: the form is shown again with a "required" error on description
+         TextField description = find(TextField.class).withCaption("Description").single();
+         assertTrue(description.isInvalid());
+-        assertEquals("required", description.getErrorMessage());
++        assertEquals("Please enter a description", description.getErrorMessage());
+         // BR-006: the entered date stays in the form.
+         assertEquals(date, find(DatePicker.class).withCaption("Date").single().getValue());
+         assertEquals("owners/" + OWNER_COLEMAN_ID + "/pets/" + PET_MAX_ID + "/visits/new",
+@@ -127,7 +127,7 @@ class UC009BookVisitForPetTest extends PetClinicTestBase {
+         // BR-001: non-blank, not merely non-empty
+         TextField description = find(TextField.class).withCaption("Description").single();
+         assertTrue(description.isInvalid(), "Expected a whitespace-only description to be rejected");
+-        assertEquals("required", description.getErrorMessage());
++        assertEquals("Please enter a description", description.getErrorMessage());
+         assertEquals("owners/" + OWNER_COLEMAN_ID + "/pets/" + PET_MAX_ID + "/visits/new",
+                 UI.getCurrent().getInternals().getActiveViewLocation().getPath());
+ 

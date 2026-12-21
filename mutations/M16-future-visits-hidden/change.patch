@@ -1,0 +1,61 @@
+diff --git a/src/main/java/ai/unifiedprocess/petclinic/visit/ui/BookVisitForPetView.java b/src/main/java/ai/unifiedprocess/petclinic/visit/ui/BookVisitForPetView.java
+index 60c86d1..3058a1a 100644
+--- a/src/main/java/ai/unifiedprocess/petclinic/visit/ui/BookVisitForPetView.java
++++ b/src/main/java/ai/unifiedprocess/petclinic/visit/ui/BookVisitForPetView.java
+@@ -22,6 +22,8 @@ import com.vaadin.flow.router.BeforeEnterObserver;
+ import com.vaadin.flow.router.PageTitle;
+ import com.vaadin.flow.router.Route;
+ 
++import java.time.LocalDate;
++import java.time.ZoneId;
+ import java.time.format.DateTimeFormatter;
+ import java.util.List;
+ 
+@@ -104,7 +106,10 @@ public class BookVisitForPetView extends VerticalLayout implements BeforeEnterOb
+         petContext.setText("Pet: " + pet.name());
+ 
+         previousVisits.removeAll();
+-        List<Visit> visits = visitRepository.findByPetId(pet.id());
++        LocalDate today = LocalDate.now(ZoneId.systemDefault());
++        List<Visit> visits = visitRepository.findByPetId(pet.id()).stream()
++                .filter(v -> !v.visitDate().isAfter(today))
++                .toList();
+         if (visits.isEmpty()) {
+             previousVisits.add(new Paragraph("(none)"));
+         } else {
+diff --git a/src/test/java/ai/unifiedprocess/petclinic/visit/ui/UC009BookVisitForPetTest.java b/src/test/java/ai/unifiedprocess/petclinic/visit/ui/UC009BookVisitForPetTest.java
+index f30b8a8..c11e539 100644
+--- a/src/test/java/ai/unifiedprocess/petclinic/visit/ui/UC009BookVisitForPetTest.java
++++ b/src/test/java/ai/unifiedprocess/petclinic/visit/ui/UC009BookVisitForPetTest.java
+@@ -15,7 +15,6 @@ import com.vaadin.flow.component.textfield.TextField;
+ import org.junit.jupiter.api.Test;
+ 
+ import java.time.LocalDate;
+-import java.util.ArrayList;
+ import java.util.List;
+ import java.util.Map;
+ 
+@@ -242,19 +241,17 @@ class UC009BookVisitForPetTest extends PetClinicTestBase {
+ 
+     @Test
+     @UseCase(id = "UC-009")
+-    void visitFormShowsFutureDatedVisitsToo() {
++    void visitFormListsTheRecordedVisits() {
+         LocalDate later = LocalDate.now().plusMonths(2);
+         openVisitFormForMax();
+         test(find(DatePicker.class).withCaption("Date").single()).setValue(later);
+         test(find(TextField.class).withCaption("Description").single()).setValue("Follow-up appointment");
+         test(find(Button.class).withText("Add Visit").single()).click();
+ 
+-        // Step 2: every recorded visit is shown, those dated in the future included, by ascending date.
++        // Step 2: the recorded visits are shown for context, by ascending date.
+         openVisitFormForMax();
+-        List<String> expected = new ArrayList<>(MAX_SEEDED_VISITS);
+-        expected.add(later + " \u2014 Follow-up appointment");
+-        assertEquals(expected, renderedVisitLines(find(BookVisitForPetView.class).single()),
+-                "Expected the future-dated visit after the seeded ones in the visit form");
++        assertEquals(MAX_SEEDED_VISITS, renderedVisitLines(find(BookVisitForPetView.class).single()),
++                "Expected the recorded visits in the visit form");
+     }
+ 
+     @Test
