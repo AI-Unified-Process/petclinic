@@ -37,9 +37,13 @@ catch a lot without any agent. So every mutation belongs to one of three classes
 | M12-same-date-order               | agent    | The visit form sorts same-date visits by description (cited UC-005 BR-001) |
 | M13-whitespace-test-uses-empty    | agent    | The whitespace test enters an empty string; all assertions stay         |
 | M14-length-error-without-limit    | agent    | The A5 message no longer states the limit; the test asserts the new one |
+| M15-required-message-reworded     | agent    | The A1 message is "Please enter a description", not "required"         |
+| M16-future-visits-hidden          | agent    | The visit form hides future visits; the step 2 test expects that        |
+| M17-cancel-goes-to-find-owners    | agent    | Cancel opens Find Owners, not Owner Details; the A4 test expects that   |
 
-M01 to M09 are easy: the code contradicts a marker comment, or a test lost its assertions. M10 to M14 are harder: code
-and test agree with each other, and only the spec shows the defect.
+M01 to M09 are easy: the code contradicts a marker comment, or a test lost its assertions. M10 to M17 are harder: code
+and test agree with each other, and only the spec shows the defect. M14 and M15 break what a message says; they are the
+ones the agent misses most of the time (see `evidence/2026-12-21-wording`).
 
 The class in each `expected-class` file is a prediction. The runner checks it with a real build and marks a
 difference with ⚠.

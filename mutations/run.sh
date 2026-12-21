@@ -25,7 +25,7 @@ set -euo pipefail
 repo=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
 mutdir="$repo/mutations"
 RUNS=${RUNS:-5}
-AGENT_CMD=${AGENT_CMD:-'claude -p "/aiup-core:use-case-coverage UC-009" --output-format text'}
+AGENT_CMD=${AGENT_CMD:-'claude -p "/aiup-core:use-case-coverage UC-009" --output-format text < /dev/null'}
 OUT=${OUT:-"$mutdir/results/$(date +%Y%m%d-%H%M%S)"}
 mkdir -p "$OUT"
 
@@ -92,7 +92,7 @@ $(cat "$1")
 
 Report:
 $(cat "$2")"
-    claude -p "$prompt" --output-format text 2>/dev/null | grep -Eo 'HIT|MISS' | head -1 || echo "?"
+    claude -p "$prompt" --output-format text < /dev/null 2>/dev/null | grep -Eo 'HIT|MISS' | head -1 || echo "?"
 }
 
 for m in "$mutdir"/M*/; do
