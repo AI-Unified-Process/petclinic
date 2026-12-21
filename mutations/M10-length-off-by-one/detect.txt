@@ -1,0 +1,4 @@
+# Every line is an extended regex (case-insensitive).
+# Only a hint; the judge decides (see README).
+BR-005
+254

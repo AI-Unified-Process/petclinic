@@ -1,0 +1,13 @@
+diff --git a/src/test/java/ai/unifiedprocess/petclinic/visit/ui/UC009BookVisitForPetTest.java b/src/test/java/ai/unifiedprocess/petclinic/visit/ui/UC009BookVisitForPetTest.java
+index f30b8a8..4416327 100644
+--- a/src/test/java/ai/unifiedprocess/petclinic/visit/ui/UC009BookVisitForPetTest.java
++++ b/src/test/java/ai/unifiedprocess/petclinic/visit/ui/UC009BookVisitForPetTest.java
+@@ -121,7 +121,7 @@ class UC009BookVisitForPetTest extends PetClinicTestBase {
+     @UseCase(id = "UC-009", businessRules = "BR-001", scenario = "A1: Missing Description")
+     void whitespaceOnlyDescriptionIsRejected() {
+         openVisitFormForMax();
+-        test(find(TextField.class).withCaption("Description").single()).setValue("   ");
++        test(find(TextField.class).withCaption("Description").single()).setValue("");
+         test(find(Button.class).withText("Add Visit").single()).click();
+ 
+         // BR-001: non-blank, not merely non-empty

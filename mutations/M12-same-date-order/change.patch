@@ -1,0 +1,23 @@
+diff --git a/src/main/java/ai/unifiedprocess/petclinic/visit/ui/BookVisitForPetView.java b/src/main/java/ai/unifiedprocess/petclinic/visit/ui/BookVisitForPetView.java
+index 60c86d1..da5f0b5 100644
+--- a/src/main/java/ai/unifiedprocess/petclinic/visit/ui/BookVisitForPetView.java
++++ b/src/main/java/ai/unifiedprocess/petclinic/visit/ui/BookVisitForPetView.java
+@@ -23,6 +23,7 @@ import com.vaadin.flow.router.PageTitle;
+ import com.vaadin.flow.router.Route;
+ 
+ import java.time.format.DateTimeFormatter;
++import java.util.Comparator;
+ import java.util.List;
+ 
+ /**
+@@ -104,7 +105,9 @@ public class BookVisitForPetView extends VerticalLayout implements BeforeEnterOb
+         petContext.setText("Pet: " + pet.name());
+ 
+         previousVisits.removeAll();
+-        List<Visit> visits = visitRepository.findByPetId(pet.id());
++        List<Visit> visits = visitRepository.findByPetId(pet.id()).stream()
++                .sorted(Comparator.comparing(Visit::visitDate).thenComparing(Visit::description))
++                .toList();
+         if (visits.isEmpty()) {
+             previousVisits.add(new Paragraph("(none)"));
+         } else {

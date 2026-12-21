@@ -1,0 +1,4 @@
+# Every line is an extended regex (case-insensitive).
+# Only a hint; the judge decides (see README).
+A5|BR-005
+(too long|maximum length|does not (state|name|mention))
