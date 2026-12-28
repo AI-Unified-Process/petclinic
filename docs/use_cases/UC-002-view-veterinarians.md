@@ -7,10 +7,12 @@
 **Primary Actor:** Visitor, Clinic User  
 **Goal:** Browse the list of veterinarians employed at the clinic along with their specialties.  
 **Trigger:** A Visitor or Clinic User wants to know which veterinarians work at the clinic and what they treat.  
-**Status:** Approved  
+**Status:** Reviewed
+
 **Requirements:** [FR-003, NFR-001, NFR-002, NFR-003, C-010, C-011](../requirements.md)
 
 ## Preconditions
+
 
 _None — the list relies on no prior state; a clinic without veterinarians is handled in A1._
 
@@ -18,10 +20,8 @@ _None — the list relies on no prior state; a clinic without veterinarians is h
 
 1. Visitor clicks the "Veterinarians" link in the navigation bar.
 2. System retrieves the first set of veterinarians, sorted by name (BR-004).
-3. System renders the veterinarians grid showing, for each vet, the first name, last name, and a comma-separated list of
-   specialties (or "none" if no specialties are held).
-4. While veterinarians remain that are not yet loaded, the system fetches and appends the next chunk of veterinarians
-   (BR-001) as the Visitor scrolls toward the end of the grid, until all entries have been loaded.
+3. System renders the veterinarians grid showing, for each vet, the first name, last name, and a comma-separated list of specialties (or "none" if no specialties are held).
+4. While veterinarians remain that are not yet loaded, the system fetches and appends the next chunk of veterinarians (BR-001) as the Visitor scrolls toward the end of the grid, until all entries have been loaded.
 
 ## Alternative Flows
 
@@ -46,9 +46,7 @@ _None — the list relies on no prior state; a clinic without veterinarians is h
 **Trigger:** The system fails to retrieve the next chunk of veterinarians while the Visitor scrolls (step 4).  
 **Flow:**
 
-1. System replaces the partially loaded veterinarians grid with the application error view inside the application
-   shell (UC-010 BR-002), showing the generic message "An unexpected error occurred. Please try again later." and no
-   technical details (UC-010 BR-003).
+1. System replaces the partially loaded veterinarians grid with the application error view inside the application shell (UC-010 BR-002), showing the generic message "An unexpected error occurred. Please try again later." and no technical details (UC-010 BR-003).
 2. Use case ends.
 
 ## Postconditions
