@@ -13,7 +13,7 @@ rectangle "Spring PetClinic" {
 
     package "General" {
         usecase "UC-001\nView Welcome Page" as UC001 <<Done>> [[use_cases/UC-001-view-welcome-page.md]]
-        usecase "UC-002\nView Veterinarians" as UC002 [[use_cases/UC-002-view-veterinarians.md]] #LightBlue
+        usecase "UC-002\nView Veterinarians" as UC002 [[use_cases/UC-002-view-veterinarians.md]] #PaleTurquoise
     }
 
     package "Owner Management" {
@@ -62,6 +62,7 @@ UC006 ..> UC005 : <<extend>>
 
 legend right
   |<#LightBlue>| Status: Reviewed |
+  |<#PaleTurquoise>| Status: Approved |
 endlegend
 
 @enduml
