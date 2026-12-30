@@ -187,3 +187,6 @@ Prefer these over ad-hoc generation:
   — audit a UC/TC against code and tests before changing its `Status:` line.
   Both run aiup-core's read-only `uc-coverage-layered` agent, whose finish is
   the evidence the status hooks ask for.
+- `aiup-core:architecture-test ADR-NNN` — ArchUnit rules for an accepted ADR,
+  marked with `@ArchitectureDecision("ADR-NNN")`; without an id it lists which
+  ADRs have a test. See `docs/architecture/testing.md`.

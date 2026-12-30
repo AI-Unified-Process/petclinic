@@ -58,6 +58,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
  * <p>Failures list every violation at once rather than stopping at the first.
  */
 @Tag("sensor")
+@ArchitectureDecision("ADR-007")
 class TestCaseTraceabilityTest {
 
     private static final Path TEST_CASE_DIR = Path.of("docs", "test_cases");

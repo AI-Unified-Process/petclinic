@@ -52,86 +52,95 @@ class ArchitectureTest {
     // --- Module layout ---
 
     @ArchTest
+    @ArchitectureDecision("ADR-004")
     static final ArchRule featuresHaveOnlyUiAndDomain =
             classes()
                     .that().resideInAPackage("ai.unifiedprocess.petclinic.(*)..")
                     .and().resideOutsideOfPackage("..core..")
                     .should().resideInAnyPackage("..ui..", "..domain..")
-                    .because("development.md: each feature has exactly the sub-packages ui and domain");
+                    .because("ADR-004, development.md: each feature has exactly the sub-packages ui and domain");
 
     @ArchTest
+    @ArchitectureDecision("ADR-004")
     static final ArchRule noServiceOrDtoLayer =
             noClasses()
                     .should().haveSimpleNameEndingWith("Service")
                     .orShould().haveSimpleNameEndingWith("Dto")
                     .orShould().haveSimpleNameEndingWith("DTO")
-                    .because("development.md: no separate service/DTO layering beyond ui + domain");
+                    .because("ADR-004, development.md: no separate service/DTO layering beyond ui + domain");
 
     // --- Cross-feature rule ---
 
     @ArchTest
+    @ArchitectureDecision("ADR-004")
     static final ArchRule domainDoesNotDependOnUi =
             noClasses()
                     .that().resideInAPackage("..domain..")
                     .should().dependOnClassesThat().resideInAPackage("..ui..")
-                    .because("development.md: domain is the boundary between features");
+                    .because("ADR-004, development.md: domain is the boundary between features");
 
     @ArchTest
+    @ArchitectureDecision("ADR-004")
     static final ArchRule domainIsFreeOfVaadin =
             noClasses()
                     .that().resideInAPackage("..domain..")
                     .should().dependOnClassesThat().resideInAPackage("com.vaadin..")
-                    .because("development.md: domain holds records and jOOQ queries only");
+                    .because("ADR-004, development.md: domain holds records and jOOQ queries only");
 
     // Sliced on domain, not on the whole feature: architecture.md deliberately allows a
     // feature's ui to reach into another feature's domain (ViewOwnerDetailsView -> PetRepository)
     // and to reference another feature's views as .class route tokens, which makes the
     // feature-level graph cyclic by design. The domain packages must stay acyclic.
     @ArchTest
+    @ArchitectureDecision("ADR-004")
     static final ArchRule noCyclesBetweenFeatures =
             slices()
                     .matching("ai.unifiedprocess.petclinic.(*).domain..")
                     .should().beFreeOfCycles()
-                    .because("development.md: domain is the boundary between features");
+                    .because("ADR-004, development.md: domain is the boundary between features");
 
     // Between features, ui reaches ui only as a routing key: a @Route view named as
     // a .class token, or the *RouteParameters holder that builds its parameters.
     // core is the shell and is reachable from everywhere.
     @ArchTest
+    @ArchitectureDecision("ADR-004")
     static final ArchRule foreignUiIsOnlyRouteTokensAndRouteParameters =
             classes()
                     .that().resideInAPackage(APP_PACKAGE + ".(*).ui..")
                     .should(dependOnAnotherFeaturesUiOnlyThroughRouting())
-                    .because("development.md: cross-feature reach-in goes through domain; "
+                    .because("ADR-004, development.md: cross-feature reach-in goes through domain; "
                             + "another feature's ui is only a routing key");
 
     // --- Data access (jOOQ) ---
 
     @ArchTest
+    @ArchitectureDecision("ADR-001")
     static final ArchRule noJpaNoSpringData =
             noClasses()
                     .should().dependOnClassesThat()
                     .resideInAnyPackage("jakarta.persistence..", "org.springframework.data..")
-                    .because("development.md: jOOQ only, no JPA, no Spring Data");
+                    .because("ADR-001, development.md: jOOQ only, no JPA, no Spring Data");
 
     @ArchTest
+    @ArchitectureDecision("ADR-001")
     static final ArchRule noFetchInto =
             noClasses()
                     .should().callMethodWhere(
                             JavaCall.Predicates.target(HasName.Predicates.name("fetchInto")))
-                    .because("development.md: use Records.mapping(Type::new) for compile-time column checking");
+                    .because("ADR-001, development.md: use Records.mapping(Type::new) for compile-time column checking");
 
     // jOOQ marks every string-SQL entry point (dsl.execute("..."), DSL.field("..."),
     // DSL.condition("..."), ...) with @PlainSQL, so the annotation is the whole rule.
     // TestLayerConventionsTest reuses it for the test tree, which this class excludes.
     @ArchTest
+    @ArchitectureDecision("ADR-001")
     static final ArchRule noPlainSql =
             noClasses()
                     .should().callMethodWhere(describe("a jOOQ @PlainSQL method",
                             (JavaCall<?> call) -> call.getTarget().resolveMember()
                                     .map(method -> method.isAnnotatedWith(PlainSQL.class))
                                     .orElse(false)))
-                    .because("development.md: queries are built from the generated tables, "
+                    .because("ADR-001, development.md: queries are built from the generated tables, "
                             + "never from SQL strings, so a schema change breaks them at compile time");
 
     @ArchTest
@@ -143,37 +152,41 @@ class ArchitectureTest {
                     .because("development.md: a domain record is the data a view keeps in the session");
 
     @ArchTest
+    @ArchitectureDecision("ADR-005")
     static final ArchRule domainRecordsAreValidationFree =
             noClasses()
                     .that().resideInAPackage("..domain..")
                     .should().dependOnClassesThat().resideInAPackage("jakarta.validation..")
-                    .because("development.md: the Vaadin form is the validation boundary");
+                    .because("ADR-005, development.md: the Vaadin form is the validation boundary");
 
     // --- Persistence stereotype ---
 
     @ArchTest
+    @ArchitectureDecision({"ADR-001", "ADR-004"})
     static final ArchRule repositoriesAreNamedAndAnnotated =
             classes()
                     .that().haveSimpleNameEndingWith("Repository")
                     .should().beAnnotatedWith(Repository.class)
                     .andShould().resideInAPackage("..domain..")
-                    .because("development.md: @Repository enables exception translation");
+                    .because("ADR-001, ADR-004, development.md: @Repository enables exception translation");
 
     @ArchTest
+    @ArchitectureDecision("ADR-009")
     static final ArchRule repositoriesAreTransactional =
             classes()
                     .that().haveSimpleNameEndingWith("Repository")
                     .should().beAnnotatedWith(Transactional.class)
-                    .because("development.md: the repository is the transaction boundary");
+                    .because("ADR-009, development.md: the repository is the transaction boundary");
 
     // The transaction boundary is the repository, never a view: a view method spans a user
     // interaction, and a transaction that waits for a user is a transaction held far too long.
     @ArchTest
+    @ArchitectureDecision("ADR-009")
     static final ArchRule viewsAreNotTransactional =
             noClasses()
                     .that().resideInAPackage("..ui..")
                     .should().dependOnClassesThat().haveFullyQualifiedName(Transactional.class.getName())
-                    .because("development.md: transactions are declared in domain, not in ui");
+                    .because("ADR-009, development.md: transactions are declared in domain, not in ui");
 
     // A call from a repository to its own method never passes through the Spring proxy,
     // so the callee's @Transactional is silently ignored: a write called from a read
@@ -186,21 +199,23 @@ class ArchitectureTest {
                     .because("development.md: a self-call bypasses the proxy and drops @Transactional");
 
     @ArchTest
+    @ArchitectureDecision("ADR-001")
     static final ArchRule repositoryAnnotationOnlyOnRepositories =
             classes()
                     .that().areAnnotatedWith(Repository.class)
                     .should().haveSimpleNameEndingWith("Repository")
-                    .because("development.md: not *Queries, *Dao, *Store");
+                    .because("ADR-001, development.md: not *Queries, *Dao, *Store");
 
     // --- Vaadin view conventions ---
 
     @ArchTest
+    @ArchitectureDecision("ADR-004")
     static final ArchRule viewsLiveInUi =
             classes()
                     .that().areAnnotatedWith(Route.class)
                     .should().resideInAPackage("..ui..")
                     .andShould().haveSimpleNameEndingWith("View")
-                    .because("development.md: one view per use case, in the feature's ui package");
+                    .because("ADR-004, development.md: one view per use case, in the feature's ui package");
 
     // The shell is what keeps the drawer and header usable on every screen (NFR-005);
     // a route outside it strands the user on a page without navigation.

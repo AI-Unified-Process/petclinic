@@ -267,5 +267,6 @@ Implementing a use case, say UC-007 *Add Pet to Owner*, goes through every layer
 |-------------------------------------------|-------------------------------------------------|----------------------------------|
 | a convention in a view                    | the matching rule in `ArchitectureTest`         | `./mvnw -q test -Dgroups=sensor` |
 | the specification format (`Status:`, ids) | `SpecDocuments` and [`testing.md`](testing.md)  | `./mvnw -q test -Dgroups=sensor` |
+| a decision that has a test                | the rules marked `@ArchitectureDecision`        | `./mvnw -q test -Dgroups=sensor` |
 | a hook or `.claude/settings.json`         | the table in [`development.md`](development.md) | `./.claude/hooks/smoke.sh`       |
 | what a layer is responsible for           | an [ADR](decisions)                             | both                             |

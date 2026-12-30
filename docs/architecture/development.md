@@ -11,9 +11,10 @@ case.
 Most of what follows is **enforced executably** by
 `src/test/java/ai/unifiedprocess/petclinic/ArchitectureTest.java` (ArchUnit, runs
 with `./mvnw test`). Each rule names the section it comes from, so a failure
-points straight back here. If you change a convention below, change the matching
-rule in the same commit — a rule that contradicts this document is the rule
-that's wrong.
+points straight back here; a rule that an ADR decides also names it with
+[`@ArchitectureDecision`](testing.md#architecturedecision-on-every-rule-an-adr-decides).
+If you change a convention below, change the matching rule in the same commit — a
+rule that contradicts this document is the rule that's wrong.
 
 These rules are the harness for use cases that have **not been written yet**, so
 a rule may legitimately match no classes — on a branch where only UC-001 exists
