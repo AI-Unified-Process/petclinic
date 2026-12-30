@@ -28,23 +28,26 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 class TestLayerConventionsTest {
 
     @ArchTest
+    @ArchitectureDecision("ADR-006")
     static final ArchRule browserlessTestsAreNotNamedIT =
             noClasses()
                     .that().areAssignableTo(SpringBrowserlessTest.class)
                     .should().haveSimpleNameEndingWith("IT")
-                    .because("testing.md: Surefire runs *Test — a browserless test named *IT "
+                    .because("ADR-006, testing.md: Surefire runs *Test — a browserless test named *IT "
                             + "is skipped by ./mvnw test and runs in the wrong phase");
 
     @ArchTest
+    @ArchitectureDecision("ADR-006")
     static final ArchRule playwrightTestsAreNotNamedTest =
             noClasses()
                     .that().areAssignableTo(AbstractBasePlaywrightIT.class)
                     .should().haveSimpleNameEndingWith("Test")
-                    .because("testing.md: Failsafe runs *IT — a Playwright test named *Test "
+                    .because("ADR-006, testing.md: Failsafe runs *IT — a Playwright test named *Test "
                             + "starts a browser inside the unit-test phase");
 
     // Test setup and cleanup talk to the database too; a SQL string there rots
     // just as silently as in a repository.
     @ArchTest
+    @ArchitectureDecision("ADR-001")
     static final ArchRule noPlainSql = ArchitectureTest.noPlainSql;
 }

@@ -88,6 +88,31 @@ class TC003VisitBookedForNewCustomerIT extends AbstractBasePlaywrightIT { ... }
 The two annotations split cleanly: `@UseCase` on a method of a `UC<NNN>…Test`, `@TestCase` on a `TC<NNN>…IT` class.
 Each sensor rejects its own annotation anywhere else.
 
+## `@ArchitectureDecision` on every rule an ADR decides
+
+An architecture test that enforces a decision names it with `ai.unifiedprocess.petclinic.ArchitectureDecision`, on the
+rule:
+
+```java
+@ArchTest
+@ArchitectureDecision("ADR-005")
+static final ArchRule domainRecordsAreValidationFree =
+        noClasses()
+                ...
+                .because("ADR-005, development.md: the Vaadin form is the validation boundary");
+```
+
+- **The value** is the id of an `Accepted` ADR in [`decisions/`](decisions), several as `{"ADR-001", "ADR-004"}`. The
+  same ids start the `because` text, so a failed build names the decision too.
+- **Only what the ADR's Decision section states.** A rule that comes from [`development.md`](development.md) alone,
+  such as `noInlineStyles`, carries no annotation.
+- **On the class** when the whole class enforces one ADR: `UseCaseTraceabilityTest` and `TestCaseTraceabilityTest`
+  carry `ADR-007`.
+- **When an ADR is superseded**, its rules get the new id or go.
+
+The AI Unified Process Navigator for IntelliJ and VS Code links the annotation and the title of the ADR in both
+directions. `aiup-core:architecture-test` writes such rules, and without an id lists which ADRs have a test.
+
 ## The traceability sensors
 
 `docs/` is the source of truth, and four sensors make that claim checkable. All run in `./mvnw test`, all read the

@@ -11,9 +11,10 @@ case.
 Most of what follows is **enforced executably** by
 `src/test/java/ai/unifiedprocess/petclinic/ArchitectureTest.java` (ArchUnit, runs
 with `./mvnw test`). Each rule names the section it comes from, so a failure
-points straight back here. If you change a convention below, change the matching
-rule in the same commit — a rule that contradicts this document is the rule
-that's wrong.
+points straight back here; a rule that an ADR decides also names it with
+[`@ArchitectureDecision`](testing.md#architecturedecision-on-every-rule-an-adr-decides).
+If you change a convention below, change the matching rule in the same commit — a
+rule that contradicts this document is the rule that's wrong.
 
 These rules are the harness for use cases that have **not been written yet**, so
 a rule may legitimately match no classes — on a branch where only UC-001 exists
@@ -64,7 +65,8 @@ validation boundary ([ADR-005](decisions/ADR-005-validation-in-the-form.md)), an
 repository is the transaction boundary
 ([ADR-009](decisions/ADR-009-repository-is-the-transaction-boundary.md)).
 `vaadin-flow-ui` and the persistence skills follow that when the Service row is
-`–`. There is no API layer either ([ADR-002](decisions/ADR-002-vaadin-flow-server-side-ui.md)).
+`–`. There is no API layer either ([ADR-002](decisions/ADR-002-vaadin-flow-server-side-ui.md)),
+and no Hilla: `ArchitectureTest.noRestApi` and `noHilla` check it.
 
 **Integration layer:**
 

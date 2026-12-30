@@ -55,6 +55,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
  * so the report reads as a work list.
  */
 @Tag("sensor")
+@ArchitectureDecision("ADR-007")
 class UseCaseTraceabilityTest {
 
     private static final Path USE_CASE_DIR = Path.of("docs", "use_cases");
