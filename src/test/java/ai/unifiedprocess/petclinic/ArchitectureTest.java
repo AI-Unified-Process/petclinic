@@ -209,6 +209,22 @@ class ArchitectureTest {
     // --- Vaadin view conventions ---
 
     @ArchTest
+    @ArchitectureDecision("ADR-002")
+    static final ArchRule noRestApi =
+            noClasses()
+                    .should().dependOnClassesThat()
+                    .resideInAnyPackage("org.springframework.web.bind.annotation..",
+                            "org.springframework.web.servlet.function..")
+                    .because("ADR-002, development.md: the views run on the server, there is no REST API behind the UI");
+
+    @ArchTest
+    @ArchitectureDecision("ADR-002")
+    static final ArchRule noHilla =
+            noClasses()
+                    .should().dependOnClassesThat().resideInAPackage("com.vaadin.hilla..")
+                    .because("ADR-002, development.md: the UI is Vaadin Flow, a Hilla view needs a new ADR");
+
+    @ArchTest
     @ArchitectureDecision("ADR-004")
     static final ArchRule viewsLiveInUi =
             classes()

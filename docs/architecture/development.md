@@ -65,7 +65,8 @@ validation boundary ([ADR-005](decisions/ADR-005-validation-in-the-form.md)), an
 repository is the transaction boundary
 ([ADR-009](decisions/ADR-009-repository-is-the-transaction-boundary.md)).
 `vaadin-flow-ui` and the persistence skills follow that when the Service row is
-`–`. There is no API layer either ([ADR-002](decisions/ADR-002-vaadin-flow-server-side-ui.md)).
+`–`. There is no API layer either ([ADR-002](decisions/ADR-002-vaadin-flow-server-side-ui.md)),
+and no Hilla: `ArchitectureTest.noRestApi` and `noHilla` check it.
 
 **Integration layer:**
 
