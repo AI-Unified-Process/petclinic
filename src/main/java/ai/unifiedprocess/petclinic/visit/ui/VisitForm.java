@@ -21,7 +21,7 @@ import java.util.Optional;
  *   <li>surrounding spaces are removed from the description before it is
  *       validated, and the trimmed value is recorded (BR-007)</li>
  *   <li>description required (BR-001) and at most as long as VISIT.description
- *       in {@code docs/entity_model.md} (BR-005)</li>
+ *       in {@code docs/entity_model.feature} (BR-005)</li>
  *   <li>date pre-populated with today (BR-002) and required, past or future
  *       (BR-004) — clearing it is a change, not a way back to the default</li>
  *   <li>a rejected submit leaves every entered value in its field (BR-006)</li>
@@ -33,7 +33,7 @@ import java.util.Optional;
  */
 public class VisitForm extends FormLayout {
 
-    /** Column length of VISIT.description in {@code docs/entity_model.md}. */
+    /** Column length of VISIT.description in {@code docs/entity_model.feature}. */
     static final int DESCRIPTION_LENGTH = 255;
 
     private static final String REQUIRED = "required";

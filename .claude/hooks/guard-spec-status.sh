@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 #
-# PreToolUse(Edit|Write) — a Status: line is an assertion, not a label.
+# PreToolUse(Edit|Write) — a @status: tag is an assertion, not a label.
 #
-# `Status: Done` / `Tested` / `Automated` switches a traceability sensor on, so
+# `@status:Done` / `Tested` / `Automated` switches a traceability sensor on, so
 # setting one by hand either breaks the build or, worse, certifies coverage that
 # was never checked. This refuses the edit unless a coverage audit of that
 # specification finished in this session after the code and tests last changed
@@ -18,12 +18,12 @@ input=$(cat)
 file=$(jq -r '.tool_input.file_path // ""' <<<"$input" 2>/dev/null) || exit 0
 
 case "$file" in
-    */docs/use_cases/UC-*.md | */docs/test_cases/TC-*.md) ;;
+    */docs/use_cases/UC-*.feature | */docs/test_cases/TC-*.feature) ;;
     *) exit 0 ;;
 esac
 
 # No line anchor: an Edit's old_string may start mid-line.
-status_line() { grep -m1 'Status:\*\*' <<<"$1" || true; }
+status_line() { grep -m1 '@status:' <<<"$1" || true; }
 
 # Edit carries new_string, Write carries the whole file; either may hold it.
 after=$(status_line "$(jq -r '.tool_input.new_string // .tool_input.content // ""' <<<"$input" 2>/dev/null)")
@@ -49,9 +49,9 @@ gitdir=$(aiup_git_dir) || exit 0
 aiup_coverage_checked "$gitdir" "$id" && exit 0
 
 cat >&2 <<MSG
-Refused: $(basename "$file") would read "**Status:** $value".
+Refused: $(basename "$file") would be tagged @status:$value.
 
-That line is an assertion the traceability sensors act on, not a label, and no
+That tag is an assertion the traceability sensors act on, not a label, and no
 coverage audit of $id has finished in this session since the code and tests
 last changed. Run
 

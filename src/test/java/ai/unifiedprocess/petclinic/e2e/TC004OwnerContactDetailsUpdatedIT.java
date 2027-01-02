@@ -31,9 +31,9 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * Executes test case TC-004 (docs/test_cases/TC-004-owner-contact-details-updated.md),
+ * Executes test case TC-004 (docs/test_cases/TC-004-owner-contact-details-updated.feature),
  * the "Owner on record? yes" path of the Update Owner
- * process (docs/processes/BP-003-update-owner.bpmn): a
+ * process (BP-003 in docs/processes.feature): a
  * clinic user finds an owner (UC-004), reviews his details (UC-005) and updates
  * address and telephone (UC-006).
  *

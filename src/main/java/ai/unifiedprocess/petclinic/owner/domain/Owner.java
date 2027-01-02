@@ -5,7 +5,7 @@ import java.io.Serializable;
 /**
  * A pet owner registered with the clinic.
  *
- * <p>See {@code docs/entity_model.md} → OWNER. All textual attributes are
+ * <p>See {@code docs/entity_model.feature} → OWNER. All textual attributes are
  * mandatory; {@code telephone} is ten digits (validated in the UI layer).
  * {@code id} is {@code null} for unsaved owners.
  */

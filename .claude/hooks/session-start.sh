@@ -7,7 +7,7 @@
 # commit, so "changed in this session" survives a `git commit`. The file's
 # mtime is when the session started: a Surefire report older than that was
 # written by another session and proves nothing about this one — so the
-# markers of the previous session go, and the Status: lines are read once so
+# markers of the previous session go, and the @status: tags are read once so
 # that check-spec-status.sh has something to compare against.
 set -euo pipefail
 . "$(dirname "$0")/lib.sh"

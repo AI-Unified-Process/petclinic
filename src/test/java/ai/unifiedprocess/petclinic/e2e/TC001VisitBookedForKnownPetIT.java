@@ -38,9 +38,9 @@ import static org.jooq.impl.DSL.select;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * Executes test case TC-001 (docs/test_cases/TC-001-visit-booked-for-known-pet.md),
+ * Executes test case TC-001 (docs/test_cases/TC-001-visit-booked-for-known-pet.feature),
  * the "Owner on record? yes / Pet on record? yes" path of the Book Visit
- * process (docs/processes/BP-005-book-visit.bpmn): a clinic user finds an existing
+ * process (BP-005 in docs/processes.feature): a clinic user finds an existing
  * owner (UC-004), reviews her details (UC-005) and books a visit for a pet
  * already on record (UC-009).
  *

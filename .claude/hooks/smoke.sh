@@ -20,8 +20,8 @@ git config user.name hooks
 mkdir -p src/main/java docs/use_cases docs/test_cases .claude/hooks
 echo a > src/main/java/A.java
 echo d > docs/D.md
-printf '# UC-001\n\n**Status:** Draft\n' > docs/use_cases/UC-001-x.md
-printf '# UC-002\n\n**Status:** Done\n' > docs/use_cases/UC-002-y.md
+printf '@UC-001 @status:Draft\nFeature: UC-001\n' > docs/use_cases/UC-001-x.feature
+printf '@UC-002 @status:Done\nFeature: UC-002\n' > docs/use_cases/UC-002-y.feature
 echo '<project/>' > pom.xml
 echo h > .claude/hooks/h.sh
 git add -A && git commit -qm base
@@ -66,7 +66,7 @@ check "records HEAD" "$(git rev-parse HEAD)" "$(cat "$gitdir/aiup-session-base")
 check "clears the sensor marker" absent "$(present "$marker")"
 check "clears the smoke marker" absent "$(present "$gitdir/aiup-smoke-ran")"
 check "clears the coverage markers" absent "$(present "$checked")"
-check "snapshots the status lines" "docs/use_cases/UC-002-y.md	Done" "$(grep UC-002 "$gitdir/aiup-spec-status")"
+check "snapshots the status lines" "docs/use_cases/UC-002-y.feature	Done" "$(grep UC-002 "$gitdir/aiup-spec-status")"
 
 echo "-- sensors: what counts as a run"
 check "clean tree is free" 0 "$(run require-sensors.sh '{}')"
@@ -135,21 +135,21 @@ printf '.claude/hooks/h.sh\n' > "$gitdir/aiup-smoke-ran"
 check "free after a smoke run over it" 0 "$(run require-sensors.sh '{}')"
 
 echo "-- status guard (before an Edit or Write)"
-spec="$tmp/docs/use_cases/UC-001-x.md"
-check "Draft to Done without an audit is refused" 2 "$(run guard-spec-status.sh "$(edit "$spec" '**Status:** Draft' '**Status:** Done')")"
-check "mid-line edit is refused too" 2 "$(run guard-spec-status.sh "$(edit "$spec" 'Status:** Draft' 'Status:** Done')")"
-check "Draft to Specified passes" 0 "$(run guard-spec-status.sh "$(edit "$spec" '**Status:** Draft' '**Status:** Specified')")"
-check "Done to Draft passes" 0 "$(run guard-spec-status.sh "$(edit "$tmp/docs/use_cases/UC-002-y.md" '**Status:** Done' '**Status:** Draft')")"
-check "unchanged status passes" 0 "$(run guard-spec-status.sh "$(edit "$spec" '**Status:** Done\nx' '**Status:** Done\ny')")"
-check "new spec written as Done is refused" 2 "$(run guard-spec-status.sh "$(write "$tmp/docs/use_cases/UC-003-z.md" '# UC\n**Status:** Done\n')")"
-check "new spec written as Draft passes" 0 "$(run guard-spec-status.sh "$(write "$tmp/docs/use_cases/UC-003-z.md" '# UC\n**Status:** Draft\n')")"
-check "rewriting a Done spec as Done passes" 0 "$(run guard-spec-status.sh "$(write "$tmp/docs/use_cases/UC-002-y.md" '# UC-002\n\n**Status:** Done\nmore\n')")"
-check "other documents pass" 0 "$(run guard-spec-status.sh "$(edit "$tmp/docs/architecture/x.md" '**Status:** Draft' '**Status:** Done')")"
+spec="$tmp/docs/use_cases/UC-001-x.feature"
+check "Draft to Done without an audit is refused" 2 "$(run guard-spec-status.sh "$(edit "$spec" '@status:Draft' '@status:Done')")"
+check "mid-line edit is refused too" 2 "$(run guard-spec-status.sh "$(edit "$spec" 'UC-001 @status:Draft' 'UC-001 @status:Done')")"
+check "Draft to Specified passes" 0 "$(run guard-spec-status.sh "$(edit "$spec" '@status:Draft' '@status:Specified')")"
+check "Done to Draft passes" 0 "$(run guard-spec-status.sh "$(edit "$tmp/docs/use_cases/UC-002-y.feature" '@status:Done' '@status:Draft')")"
+check "unchanged status passes" 0 "$(run guard-spec-status.sh "$(edit "$spec" '@status:Done\nx' '@status:Done\ny')")"
+check "new spec written as Done is refused" 2 "$(run guard-spec-status.sh "$(write "$tmp/docs/use_cases/UC-003-z.feature" '@UC-003 @status:Done\nFeature: UC\n')")"
+check "new spec written as Draft passes" 0 "$(run guard-spec-status.sh "$(write "$tmp/docs/use_cases/UC-003-z.feature" '@UC-003 @status:Draft\nFeature: UC\n')")"
+check "rewriting a Done spec as Done passes" 0 "$(run guard-spec-status.sh "$(write "$tmp/docs/use_cases/UC-002-y.feature" '@UC-002 @status:Done\nFeature: UC-002\nmore\n')")"
+check "other documents pass" 0 "$(run guard-spec-status.sh "$(edit "$tmp/docs/architecture/x.md" '@status:Draft' '@status:Done')")"
 mkdir -p "$checked"; touch "$checked/UC-001"
-check "Draft to Done after an audit passes" 0 "$(run guard-spec-status.sh "$(edit "$spec" '**Status:** Draft' '**Status:** Done')")"
+check "Draft to Done after an audit passes" 0 "$(run guard-spec-status.sh "$(edit "$spec" '@status:Draft' '@status:Done')")"
 sleep 0.1
 mkdir -p src/main/java && echo t > src/main/java/T.java
-check "an audit older than a change to src/ is stale" 2 "$(run guard-spec-status.sh "$(edit "$spec" '**Status:** Draft' '**Status:** Done')")"
+check "an audit older than a change to src/ is stale" 2 "$(run guard-spec-status.sh "$(edit "$spec" '@status:Draft' '@status:Done')")"
 rm -rf "$checked" src/main/java/T.java
 
 echo "-- status check (after any tool)"
@@ -163,9 +163,9 @@ check "back to Draft is quiet" 0 "$(run check-spec-status.sh '{"tool_name":"Bash
 mkdir -p "$checked"; touch "$checked/UC-001"
 sed -i.bak 's/Draft/Done/' "$spec" && rm -f "$spec.bak"
 check "to Done after an audit is quiet" 0 "$(run check-spec-status.sh '{"tool_name":"Bash"}')"
-printf '# TC-001\n\n**Status:** Automated\n' > docs/test_cases/TC-001-j.md
+printf '@TC-001 @status:Automated\nFeature: TC-001\n' > docs/test_cases/TC-001-j.feature
 check "a new test case written as Automated is reported" 2 "$(run check-spec-status.sh '{"tool_name":"Write"}')"
-rm -rf "$checked" docs/test_cases/TC-001-j.md
+rm -rf "$checked" docs/test_cases/TC-001-j.feature
 
 echo "-- coverage audit (SubagentStop of uc-coverage-layered)"
 transcript="$tmp/agent.jsonl"

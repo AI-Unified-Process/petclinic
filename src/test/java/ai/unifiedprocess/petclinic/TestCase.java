@@ -7,7 +7,7 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * Marks the journey test that automates a {@code docs/test_cases/TC-NNN-*.md}
+ * Marks the journey test that automates a {@code docs/test_cases/TC-NNN-*.feature}
  * document, and names the use cases the journey walks through.
  *
  * <p>A test case has one coverage unit, the journey, so this sits on the class,

@@ -21,9 +21,9 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * Executes test case TC-006 (docs/test_cases/TC-006-veterinarian-specialties-found.md),
+ * Executes test case TC-006 (docs/test_cases/TC-006-veterinarian-specialties-found.feature),
  * the single path of the View Veterinarians process
- * (docs/processes/BP-001-view-veterinarians.bpmn): an anonymous visitor opens the
+ * (BP-001 in docs/processes.feature): an anonymous visitor opens the
  * welcome page (UC-001) and browses the veterinarians (UC-002).
  *
  * <p>Read-only: the journey creates and changes nothing, so there is no cleanup.

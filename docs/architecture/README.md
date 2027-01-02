@@ -20,7 +20,7 @@ sets three rules for them:
 
 ```mermaid
 flowchart TD
-    UC["Use Case View +1<br/>use_cases.puml · UC-NNN-*.md · TC-NNN-*.md"]
+    UC["Use Case View +1<br/>requirements.feature · UC-NNN-*.feature · TC-NNN-*.feature"]
     L["Logical<br/>logical.md"]
     P["Process<br/>process.md"]
     D["Development<br/>development.md"]
@@ -30,8 +30,8 @@ flowchart TD
 
 | View              | Question it answers                      | Where it lives                                                                                               |
 |-------------------|------------------------------------------|--------------------------------------------------------------------------------------------------------------|
-| **Use Case (+1)** | What should the system do, and for whom? | [`../use_cases.puml`](../use_cases.puml), [`../use_cases/`](../use_cases), [`../test_cases/`](../test_cases) |
-| **Logical**       | Which business building blocks exist?    | [`logical.md`](logical.md) (+ [`../entity_model.md`](../entity_model.md))                                    |
+| **Use Case (+1)** | What should the system do, and for whom? | [`../requirements.feature`](../requirements.feature), [`../use_cases/`](../use_cases), [`../test_cases/`](../test_cases) |
+| **Logical**       | Which business building blocks exist?    | [`logical.md`](logical.md) (+ [`../entity_model.feature`](../entity_model.feature))                                    |
 | **Process**       | How does the system behave at runtime?   | [`process.md`](process.md)                                                                                   |
 | **Development**   | How is the code organized?               | [`development.md`](development.md) + [`testing.md`](testing.md)                                              |
 | **Physical**      | Where does the system run?               | [`physical.md`](physical.md)                                                                                 |
@@ -43,8 +43,8 @@ architecture is built on, not a part of it.
 
 | Task                                         | Read first                                                                    |
 |----------------------------------------------|-------------------------------------------------------------------------------|
-| Implement or change a use case               | its `UC-NNN-*.md`, then [`development.md`](development.md)                    |
-| Add an entity, attribute, or domain rule     | [`logical.md`](logical.md), [`../entity_model.md`](../entity_model.md)        |
+| Implement or change a use case               | its `UC-NNN-*.feature`, then [`development.md`](development.md)                    |
+| Add an entity, attribute, or domain rule     | [`logical.md`](logical.md), [`../entity_model.feature`](../entity_model.feature)        |
 | Touch a save, a transaction, or a lookup     | [`process.md`](process.md)                                                    |
 | Change the build, the stack, or a convention | [`development.md`](development.md)                                            |
 | Understand how the agent is kept on track    | this file — [*The harness*](#the-harness)                                     |
@@ -87,7 +87,7 @@ facing the same question again reads them and decides the way the team decided,
 instead of deciding anew.
 
 ADR-001 to ADR-008 were written after the fact, reconstructing decisions the code
-already embodies — like [`../vision.md`](../vision.md). From here on, a decision
+already embodies — like [`../vision.feature`](../vision.feature). From here on, a decision
 that could have gone the other way gets its ADR when it is made.
 
 | ADR                                                                    | Decision                                                        |
@@ -119,8 +119,8 @@ module's form, queries, and migration → a test method annotated
 `@UseCase(id = "UC-007", businessRules = "BR-001", scenario = "A1: Duplicate Pet Name for Owner")`.
 
 Four of the arrows are enforced. `RequirementTraceabilityTest` fails the build
-when a use case's `**Requirements:**` line and the *Use Cases* column of
-[`requirements.md`](../requirements.md) disagree, or when a functional
+when a use case is tagged with a requirement that
+[`requirements.feature`](../requirements.feature) and [`quality.feature`](../quality.feature) do not state, or when a functional
 requirement is realized by no use case; `BusinessRuleTraceabilityTest` fails it
 when a `UC-NNN BR-NNN` citation points at a rule that does not exist, or two use
 cases state the same rule instead of one citing the other;
@@ -153,7 +153,7 @@ flowchart LR
     R -->|read from disk| S["Sensors<br/>-Dgroups=sensor"]
     S -->|violations as a work list| A
     H["Guards<br/>.claude/hooks"] -.->|no stop without a green run| A
-    H -.->|no Status: without an audit| A
+    H -.->|no @status: without an audit| A
     R -->|push| CI["Backstop<br/>smoke.sh · verify · Sonar"]
 ```
 
@@ -186,8 +186,8 @@ the SonarQube gate reads.
 and whether it ran is a property of the session, not of the repository, so no
 test can check it ([ADR-010](decisions/ADR-010-hooks-guard-the-session.md)). The hooks
 enforce exactly two things: a turn does not end while something under `src/`,
-`docs/` or `pom.xml` changed after the last green sensor run, and a `Status:`
-line does not claim coverage unless the `uc-coverage-layered` agent audited that
+`docs/` or `pom.xml` changed after the last green sensor run, and a `@status:`
+tag does not claim coverage unless the `uc-coverage-layered` agent audited that
 specification after the code last changed. The individual hooks are listed in
 [`development.md`](development.md) under *Agent guardrails*.
 
@@ -200,10 +200,10 @@ whoever or whatever made the change.
 Implementing a use case, say UC-007 *Add Pet to Owner*, goes through every layer:
 
 1. **Session start.** `session-start.sh` records the commit and time the session
-   started on and takes a first reading of every `Status:` line. Everything
+   started on and takes a first reading of every `@status:` tag. Everything
    later is measured against that.
-2. **Guides.** `CLAUDE.md` sends the agent to `UC-007-*.md`, from its `BR-001`
-   to [`FR-015`](../requirements.md), and to
+2. **Guides.** `CLAUDE.md` sends the agent to `UC-007-*.feature`, from its `BR-001`
+   to [`FR-015`](../requirements.feature), and to
    [`development.md`](development.md) before it touches `src/main/java/`. The
    `implement` skill turns them into a view, a form and repository queries.
 3. **Sensors.** The agent runs `./mvnw -q test -Dgroups=sensor`. If a view declares
@@ -232,7 +232,7 @@ Implementing a use case, say UC-007 *Add Pet to Owner*, goes through every layer
   becomes a test, because a test binds CI and every contributor. Only a rule
   about *what happened in the session* becomes a hook. The wrong test suffix
   was prose once; it is `TestLayerConventionsTest` now, not a hook.
-- **A guard reads state, not tool calls.** A `Status:` line changed with `sed`
+- **A guard reads state, not tool calls.** A `@status:` tag changed with `sed`
   counts the same as one changed with Edit. The hooks compare the files with
   what they saw last, not the call that changed them
   ([ADR-011](decisions/ADR-011-guards-read-state-and-demand-evidence.md)).
@@ -266,7 +266,7 @@ Implementing a use case, say UC-007 *Add Pet to Owner*, goes through every layer
 | You change                                | Also update                                     | Then run                         |
 |-------------------------------------------|-------------------------------------------------|----------------------------------|
 | a convention in a view                    | the matching rule in `ArchitectureTest`         | `./mvnw -q test -Dgroups=sensor` |
-| the specification format (`Status:`, ids) | `SpecDocuments` and [`testing.md`](testing.md)  | `./mvnw -q test -Dgroups=sensor` |
+| the specification format (`@status:`, ids) | `SpecDocuments` and [`testing.md`](testing.md)  | `./mvnw -q test -Dgroups=sensor` |
 | a decision that has a test                | the rules marked `@ArchitectureDecision`        | `./mvnw -q test -Dgroups=sensor` |
 | a hook or `.claude/settings.json`         | the table in [`development.md`](development.md) | `./.claude/hooks/smoke.sh`       |
 | what a layer is responsible for           | an [ADR](decisions)                             | both                             |

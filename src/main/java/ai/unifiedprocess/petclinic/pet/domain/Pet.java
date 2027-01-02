@@ -4,7 +4,7 @@ import java.io.Serializable;
 import java.time.LocalDate;
 
 /**
- * A pet belonging to an owner. See {@code docs/entity_model.md} → PET.
+ * A pet belonging to an owner. See {@code docs/entity_model.feature} → PET.
  *
  * <p>{@code birthDate} is required and never in the future (UC-007 BR-002);
  * {@code type} is required at creation time (UC-007 BR-003) but the view may

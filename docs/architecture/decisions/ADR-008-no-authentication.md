@@ -33,7 +33,7 @@ exposed beyond it.
 
 - **Owner records — name, address, telephone — are readable and changeable by
   anyone who can reach the port.** The network is the only control.
-- **The actor split in `use_cases.puml` is documentation, not enforcement.** An
+- **The actor split in the use cases is documentation, not enforcement.** An
   agent must not assume a security check exists anywhere, and must not write one
   that no use case asks for.
 - **This is the first thing to revisit for a real deployment,** and it is not

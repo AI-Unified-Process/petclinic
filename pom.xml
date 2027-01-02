@@ -37,6 +37,7 @@
         <jooq.version>3.21.10</jooq.version>
         <testcontainers-jooq-codegen-maven-plugin.version>1.0.1</testcontainers-jooq-codegen-maven-plugin.version>
         <archunit.version>1.5.1</archunit.version>
+        <cucumber.version>8.1.0</cucumber.version>
         <dramafinder.version>2.4.0</dramafinder.version>
         <!-- Overrides the Playwright that Drama Finder brings in (1.59.0): only
              1.62.0+ install Chromium on ubuntu-26.04, which ubuntu-latest now is. -->
@@ -141,6 +142,31 @@
             <groupId>com.tngtech.archunit</groupId>
             <artifactId>archunit-junit5</artifactId>
             <version>${archunit.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <!-- Cucumber runs the specification itself: every *.feature under docs/
+             (FeaturesTest, run by Surefire). -->
+        <dependency>
+            <groupId>io.cucumber</groupId>
+            <artifactId>cucumber-java</artifactId>
+            <version>${cucumber.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.cucumber</groupId>
+            <artifactId>cucumber-spring</artifactId>
+            <version>${cucumber.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.cucumber</groupId>
+            <artifactId>cucumber-junit-platform-engine</artifactId>
+            <version>${cucumber.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.platform</groupId>
+            <artifactId>junit-platform-suite</artifactId>
             <scope>test</scope>
         </dependency>
         <!-- Playwright + Drama Finder: the browser test layer (*IT, run by Failsafe). -->

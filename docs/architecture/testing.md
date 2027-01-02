@@ -34,7 +34,7 @@ anything that genuinely needs a browser (client-side rendering, keyboard focus, 
 
 Tests that verify a use case are named after the use case, **not** the view. Format:
 `UC<NNN><UseCaseNameInPascalCase>Test`, e.g `UC001ViewWelcomePageTest`, `UC004FindOwnersByLastNameTest`,
-`UC007AddPetToOwnerTest`. The `NNN` matches the `UC-NNN-*.md` file in `docs/use_cases/`.
+`UC007AddPetToOwnerTest`. The `NNN` matches the `UC-NNN-*.feature` file in `docs/use_cases/`.
 
 If a view is touched by multiple use cases, write one `UC<NNN>…Test` class per use case rather than one `XxxViewTest`
 covering all of them. Keep the test file in the **same package as the view under test** and name the class after the UC.
@@ -54,7 +54,7 @@ Every `@Test` method that verifies UC behaviour must carry `ai.unifiedprocess.pe
 void exactlyOneMatchNavigatesDirectlyToOwnerDetails() { ... }
 ```
 
-- `id` — required, matches a `docs/use_cases/UC-NNN-*.md` file.
+- `id` — required, matches a `docs/use_cases/UC-NNN-*.feature` file.
 - `scenario` — optional, defaults to `"Main Success Scenario"`. Set it for alternative flows (`"A1: Validation Errors"`,
   `"A2: Owner not found"`).
 - `businessRules` — optional array of BR IDs. One rule as `businessRules = "BR-001"`, several as
@@ -80,9 +80,9 @@ the annotation is `@Target(TYPE)`), because a test case has exactly one coverage
 class TC003VisitBookedForNewCustomerIT extends AbstractBasePlaywrightIT { ... }
 ```
 
-- `id` — required, matches a `docs/test_cases/TC-NNN-*.md` file, and must agree with the `NNN` in the class name.
-- `useCases` — required, the journey's itinerary: exactly the use cases the document's Flow table links, no more and no
-  fewer. This is the part the class name cannot express, and it is what the annotation is for — add a step to the Flow
+- `id` — required, matches a `docs/test_cases/TC-NNN-*.feature` file, and must agree with the `NNN` in the class name.
+- `useCases` — required, the journey's itinerary: exactly the use cases the feature names in its `@walks:UC-NNN` tags, no more
+  and no fewer. This is the part the class name cannot express, and it is what the annotation is for — add a tag
   without adding it here and `TestCaseTraceabilityTest` says so.
 
 The two annotations split cleanly: `@UseCase` on a method of a `UC<NNN>…Test`, `@TestCase` on a `TC<NNN>…IT` class.
@@ -124,9 +124,9 @@ work list:
 | `UseCaseTraceabilityTest`      | `docs/use_cases/` ↔ `@UseCase` methods       | the `@UseCase` annotation      |
 | `TestCaseTraceabilityTest`     | `docs/test_cases/` ↔ `TC<NNN>…IT` classes    | the class name and `@TestCase` |
 | `BusinessRuleTraceabilityTest` | `docs/use_cases/` ↔ `docs/use_cases/`        | the `UC-NNN BR-NNN` citation   |
-| `RequirementTraceabilityTest`  | `docs/requirements.md` ↔ `docs/use_cases/`   | the `**Requirements:**` line   |
+| `RequirementTraceabilityTest`  | `docs/{requirements,quality}.feature` ↔ `docs/use_cases/` | the requirement tags |
 
-The shared markdown handling (the `**Status:**` pattern, the file scan, the violation report) lives in
+The shared reading of the features (the Gherkin parser, the tag and naming conventions, the violation report) lives in
 `SpecDocuments`, so the document format is described in one place.
 
 All six sensor classes — these four and the two ArchUnit classes, `ArchitectureTest` and `TestLayerConventionsTest` —
@@ -137,26 +137,26 @@ carry the JUnit tag `sensor`. `./mvnw -q test -Dgroups=sensor` runs them alone, 
 ### Use cases — `UseCaseTraceabilityTest`
 
 It reads
-every `docs/use_cases/*.md` and every `@UseCase` annotation on the test classpath and compares the two, in both
+every `docs/use_cases/*.feature` and every `@UseCase` annotation on the test classpath and compares the two, in both
 directions.
 
 **Referential integrity** — applies to every use case, whatever its status. An annotation may not point at something
 that does not exist:
 
-- every `id` resolves to a `docs/use_cases/UC-NNN-*.md` file,
-- every `scenario` is either the main success scenario or a literal `### A1: …` heading in that file,
-- every `businessRules` entry is a `BR-NNN` identifier and a literal `### BR-NNN: …` heading in that file.
+- every `id` resolves to a `docs/use_cases/UC-NNN-*.feature` file,
+- every `scenario` is either the main success scenario or the name of a scenario in that file, up to the ` - ` before its variant,
+- every `businessRules` entry is a `BR-NNN` identifier and a `Rule: BR-NNN: …` in that file.
 
 So renaming an alternative flow in a spec breaks the build until the annotations follow. That is the point.
 
-**Coverage** — applies only to a use case whose `Status:` is `Done` or `Tested`. Such a use case must have a test for
+**Coverage** — applies only to a use case whose `@status:` is `Done` or `Tested`. Such a use case must have a test for
 its main success scenario, for *every* alternative flow, and for *every* business rule. Any other status (`Draft`,
 `Specified`, …) is exempt, because this project writes the specification before the code and an unimplemented use case
 is a normal intermediate state, not a defect.
 
-The consequence is that **the `Status:` line is an assertion, not a label**. Setting it to `Done` switches the sensor
+The consequence is that **the `@status:` tag is an assertion, not a label**. Setting it to `Done` switches the sensor
 on for that use case; if the tests are not there, `./mvnw test` says so and names each gap. Use
-`aiup-core:use-case-coverage` (`aiup-core:test-case-coverage` for a test case) before you change a status line.
+`aiup-core:use-case-coverage` (`aiup-core:test-case-coverage` for a test case) before you change a status tag.
 
 When the sensor fails, the honest fixes are to write the missing test or to correct the status — never to weaken the
 check.
@@ -166,57 +166,62 @@ check.
 This one links the use cases to each other rather than a document and a test. Business rules are numbered per use
 case, so `BR-001` means nothing outside its own file. A rule several use cases share is stated once, in the use case
 that introduced it, and the others cite it qualified — `UC-007 BR-001` — adding only what differs for them. A rule
-that follows from a requirement names it; the requirement is the project-wide id the rule is traced by. Markdown
+that follows from a requirement names it; the requirement is the project-wide id the rule is traced by. Gherkin
 enforces none of this. What the sensor checks:
 
-- every `UC-NNN BR-NNN` a use case cites is a `### BR-NNN: …` heading in that use case — so a rule cannot be
+- every `UC-NNN BR-NNN` a use case cites is a `Rule: BR-NNN: …` in that use case — so a rule cannot be
   renumbered without the use cases citing it following along,
-- every requirement a business rule names is on its use case's `**Requirements:**` line, so the trace from requirement
+- every requirement a business rule names is a tag of its use case, so the trace from requirement
   to use case never depends on reading the rules,
 - no two use cases carry the same rule text: the second one cites the first instead — the check `aiup-core:spec-review`
   reports as `BR_DUPLICATE`.
 
 ### Requirements — `RequirementTraceabilityTest`
 
-The first arrow of `Requirement → Use Case → … → Test`. Every use case names the requirements it realizes in a
-`**Requirements:** [FR-014, FR-015, C-011](../requirements.md)` line right after its `**Status:**` — the format the
-`aiup-core:use-case-spec` skill writes and `aiup-core:spec-review` reads — and
-[`../requirements.md`](../requirements.md) mirrors it in a *Use Cases* column, so the trace reads from either end.
-What the sensor checks:
+The first arrow of `Requirement → Use Case → … → Test`. Every use case carries the requirements it realizes as tags
+(`@FR-014 @FR-015 @C-011`). The tag is the only copy of the link. What the sensor checks:
 
-- every id a use case lists is a row of the catalogue, and every use case the catalogue names exists,
-- the *Use Cases* cell of a requirement names exactly the use cases whose `**Requirements:**` line lists it — in both
-  directions,
+- every requirement tag is a `Rule:` of [`../requirements.feature`](../requirements.feature) or
+  [`../quality.feature`](../quality.feature),
 - every `FR-NNN` is realized by at least one use case, and every use case realizes at least one `FR-NNN`. An `NFR-NNN`
-  or `C-NNN` may stand without one (`—`): it constrains how the system is built or tested, and the architecture
-  answers for it, not a use case,
-- a requirement's status follows its use cases: *Verified* when every one is `Done` or `Tested`, *Implemented* when
-  every one is at least `Implemented` — the same derivation `spec-review` reports as `REQ_STATUS_DRIFT`.
-
-The link is made in the use case; the column is its mirror. When a use case starts realizing a requirement, add the id
-to its `**Requirements:**` line and the use case to the requirement's row, and the sensor confirms the two agree.
+  or `C-NNN` may stand without one: it constrains how the system is built or tested, and the architecture answers for
+  it, not a use case.
 
 ### Test cases — `TestCaseTraceabilityTest`
 
 A test case has one coverage unit — the journey — realized by one class named `TC<NNN><Name>IT` and carrying
 `@TestCase`. The name and the annotation are both links, and the sensor makes them agree rather than letting either
-drift: the id is checked against the class name, and `useCases` against the Flow table. That itinerary is the
+drift: the id is checked against the class name, and `useCases` against the `@walks` tags. That itinerary is the
 annotation's
 reason to exist — without it the annotation would only restate the class name, which is a second place for the same fact
 to go wrong. What the sensor checks:
 
-- every `**Status:**` is one of `Draft`, `Reviewed`, `Approved`, `Automated`, `Obsolete`,
-- every `[UC-NNN](../use_cases/…)` link in a Flow row resolves to a file that really exists and really is that use case,
+- every `@status:` is one of `Draft`, `Reviewed`, `Approved`, `Automated`, `Obsolete`,
+- every `@walks:UC-NNN` tag names a use case that really exists,
 - a test case whose status is `Automated` has a `TC<NNN>…IT` class on the test classpath,
 - every `TC<NNN>…IT` class has a test case document behind it — no orphan journeys,
 - every `TC<NNN>…IT` class carries `@TestCase`, and nothing else does,
 - the annotated `id` agrees with the class name,
-- the annotated `useCases` are real use cases and are exactly the ones the Flow table links,
+- the annotated `useCases` are real use cases and are exactly the ones the `@walks` tags name,
 - an `Automated` test case only walks through use cases that are themselves `Done` or `Tested`; a green end-to-end test
-  standing on a `Draft` use case means one of the two status lines is lying.
+  standing on a `Draft` use case means one of the two status tags is lying.
 
 As with use cases, `Automated` is the assertion that switches the sensor on. Everything below it is exempt, because
 this project writes the test case before the test.
+
+## The features — `FeaturesTest`
+
+`FeaturesTest` runs every scenario under `docs/` with Cucumber, except those tagged `@status:Obsolete`. The step
+definitions are in the test package `features`:
+
+- `ClinicSteps` — the use cases and the test cases, on the server-side views, without a browser. Every scenario runs in
+  a transaction that is rolled back,
+- `QualitySteps` — the entity model and the constraints, read from the schema, the POM, and the code,
+- `ClinicData` — what is on record before and after a scenario,
+- `Values` — the notation inside table cells. Gherkin trims every cell, so `"  Dav"` in quotes keeps its spaces, and
+  `today +1` is tomorrow.
+
+`FeaturesTest` is no sensor: it needs the database, so `-Dgroups=sensor` leaves it out.
 
 ## Test base class
 

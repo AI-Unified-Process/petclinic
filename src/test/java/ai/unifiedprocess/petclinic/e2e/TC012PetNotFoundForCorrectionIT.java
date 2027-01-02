@@ -24,9 +24,9 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * Executes test case TC-012 (docs/test_cases/TC-012-pet-not-found-for-correction.md),
+ * Executes test case TC-012 (docs/test_cases/TC-012-pet-not-found-for-correction.feature),
  * the "Owner on record? yes / Pet on record? no" path of the Update Pet process
- * (docs/processes/BP-006-update-pet.bpmn): a clinic user finds the owner
+ * (BP-006 in docs/processes.feature): a clinic user finds the owner
  * (UC-004), reviews his details (UC-005), does not find the animal the caller
  * names and changes nothing.
  *

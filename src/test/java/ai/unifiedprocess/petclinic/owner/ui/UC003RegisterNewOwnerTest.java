@@ -137,7 +137,7 @@ class UC003RegisterNewOwnerTest extends PetClinicTestBase {
     void overLongValuesAreFieldErrorsNotConstraintViolations() {
         navigate(RegisterNewOwnerView.class);
 
-        // One character past each column length of docs/entity_model.md. The
+        // One character past each column length of docs/entity_model.feature. The
         // values are set on the components directly, past the tester: the
         // browser would stop at maxLength, and the server must not rely on it,
         // or the value ends as a constraint violation on the error page.

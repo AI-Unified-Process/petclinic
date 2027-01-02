@@ -35,9 +35,9 @@ import static org.jooq.impl.DSL.select;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * Executes test case TC-005 (docs/test_cases/TC-005-pet-details-corrected.md),
+ * Executes test case TC-005 (docs/test_cases/TC-005-pet-details-corrected.feature),
  * the "Owner on record? yes / Pet on record? yes" path of the Update Pet
- * process (docs/processes/BP-006-update-pet.bpmn): a clinic user
+ * process (BP-006 in docs/processes.feature): a clinic user
  * picks an owner from several matches (UC-004), reviews his details (UC-005)
  * and corrects a pet's birth date (UC-008).
  *

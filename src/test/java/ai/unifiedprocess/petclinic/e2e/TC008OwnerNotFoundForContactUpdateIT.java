@@ -24,9 +24,9 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * Executes test case TC-008 (docs/test_cases/TC-008-owner-not-found-for-contact-update.md),
+ * Executes test case TC-008 (docs/test_cases/TC-008-owner-not-found-for-contact-update.feature),
  * the "Owner on record? no" path of the Update Owner process
- * (docs/processes/BP-003-update-owner.bpmn): a clinic user searches for a
+ * (BP-003 in docs/processes.feature): a clinic user searches for a
  * caller by last name, finds nobody (UC-004 A3) and stops.
  *
  * <p>Read-only: the journey creates and changes nothing, so there is no cleanup.

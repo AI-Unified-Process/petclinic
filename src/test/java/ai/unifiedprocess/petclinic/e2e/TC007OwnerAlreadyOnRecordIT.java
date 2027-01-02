@@ -24,9 +24,9 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * Executes test case TC-007 (docs/test_cases/TC-007-owner-already-on-record.md),
+ * Executes test case TC-007 (docs/test_cases/TC-007-owner-already-on-record.feature),
  * the "Owner already on record? yes" path of the Register New Owner process
- * (docs/processes/BP-002-register-new-owner.bpmn): a clinic user checks whether
+ * (BP-002 in docs/processes.feature): a clinic user checks whether
  * a caller who wants to register is already a customer (UC-004), finds him and
  * registers nobody.
  *

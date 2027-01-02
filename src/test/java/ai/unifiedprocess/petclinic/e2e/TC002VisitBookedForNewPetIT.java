@@ -40,9 +40,9 @@ import static org.jooq.impl.DSL.select;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * Executes test case TC-002 (docs/test_cases/TC-002-visit-booked-for-new-pet.md),
- * the Add Pet process (docs/processes/BP-004-add-pet.bpmn) followed by the
- * Book Visit process (docs/processes/BP-005-book-visit.bpmn): a clinic user finds an existing
+ * Executes test case TC-002 (docs/test_cases/TC-002-visit-booked-for-new-pet.feature),
+ * the Add Pet process (BP-004 in docs/processes.feature) followed by the
+ * Book Visit process (BP-005 in docs/processes.feature): a clinic user finds an existing
  * owner (UC-004), reviews his details (UC-005), adds the animal the clinic has
  * not seen before (UC-007) and books its first visit (UC-009).
  *

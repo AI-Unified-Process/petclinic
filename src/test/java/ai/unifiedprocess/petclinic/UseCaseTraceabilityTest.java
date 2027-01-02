@@ -10,15 +10,12 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.function.Function;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
@@ -32,7 +29,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
  * Traceability sensor for {@code docs/use_cases/}.
  *
  * <p>{@code docs/} is the source of truth, but until now nothing connected it
- * to the tests: a use case could claim {@code Status: Done} while an
+ * to the tests: a use case could claim {@code @status:Done} while an
  * alternative flow or a business rule had never been exercised, and a renamed
  * flow in a specification would silently orphan the {@code @UseCase} annotation
  * pointing at it. This test closes that loop in both directions.
@@ -47,7 +44,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
  * success scenario, behind every alternative flow, and behind every business
  * rule. Specifications with any other status are exempt: this project writes
  * the specification first, so an unimplemented use case is a normal
- * intermediate state, not a violation. The status line is what turns the
+ * intermediate state, not a violation. The {@code @status:} tag is what turns the
  * coverage requirement on, which is precisely why it must not be set by hand
  * without evidence.
  *
@@ -70,12 +67,6 @@ class UseCaseTraceabilityTest {
     /** Read from the annotation itself so the two cannot drift apart. */
     private static final String MAIN_SCENARIO = mainScenarioDefault();
 
-    private static final Pattern USE_CASE_ID =
-            Pattern.compile("^\\*\\*Use Case ID:\\*\\*[ \t]*(UC-\\d{3})[ \t]*$", Pattern.MULTILINE);
-    private static final Pattern ALTERNATIVE_FLOW =
-            Pattern.compile("^### (A\\d+):[ \t]*+(.*)$", Pattern.MULTILINE);
-    private static final Pattern BUSINESS_RULE =
-            Pattern.compile("^### (BR-\\d{3}):[ \t]*+.+$", Pattern.MULTILINE);
     private static final Pattern BUSINESS_RULE_ID = Pattern.compile("BR-\\d{3}");
     /**
      * {@code UC004FindOwnersByLastNameTest} or, for a use case that needs a
@@ -88,7 +79,7 @@ class UseCaseTraceabilityTest {
     private static Map<String, UseCaseSpec> byId;
     private static List<TestReference> references;
 
-    /** One {@code docs/use_cases/UC-NNN-*.md} file. */
+    /** One {@code docs/use_cases/UC-NNN-*.feature} file. */
     private record UseCaseSpec(String id, String status, Set<String> alternativeFlows,
                                Set<String> businessRules, Path file) {
 
@@ -143,7 +134,7 @@ class UseCaseTraceabilityTest {
                         .filter(reference -> !byId.get(reference.useCaseId())
                                 .alternativeFlows().contains(reference.scenario()))
                         .map(reference -> reference.location() + " declares scenario \"" + reference.scenario()
-                                + "\", which is no '### ' heading in "
+                                + "\", which is no scenario name in "
                                 + byId.get(reference.useCaseId()).file()));
     }
 
@@ -159,7 +150,7 @@ class UseCaseTraceabilityTest {
                             + " List several rules as {\"BR-001\", \"BR-002\"}, not as one comma-separated string");
                 } else if (!spec.businessRules().contains(rule)) {
                     violations.add(reference.location() + " declares business rule " + rule
-                            + ", which is no '### ' heading in " + spec.file());
+                            + ", which is no Rule in " + spec.file());
                 }
             }
         });
@@ -241,21 +232,11 @@ class UseCaseTraceabilityTest {
     // --- Reading the two sides -------------------------------------------------
 
     private static List<UseCaseSpec> readSpecifications() throws IOException {
-        List<UseCaseSpec> parsed = new ArrayList<>();
-        for (Path file : SpecDocuments.filesIn(USE_CASE_DIR, "UC-")) {
-            parsed.add(parse(file, Files.readString(file)));
-        }
-        parsed.sort(Comparator.comparing(UseCaseSpec::id));
-        return List.copyOf(parsed);
-    }
-
-    private static UseCaseSpec parse(Path file, String markdown) {
-        return new UseCaseSpec(
-                SpecDocuments.require(USE_CASE_ID, markdown, file, "**Use Case ID:** UC-NNN"),
-                SpecDocuments.require(SpecDocuments.STATUS, markdown, file, "**Status:** <status>"),
-                headings(ALTERNATIVE_FLOW, markdown, matcher -> SpecDocuments.normalize(matcher.group(1) + ": " + matcher.group(2))),
-                headings(BUSINESS_RULE, markdown, matcher -> matcher.group(1)),
-                file);
+        return SpecDocuments.specsIn(USE_CASE_DIR, "UC-").stream()
+                .map(spec -> new UseCaseSpec(spec.id("UC-"), spec.status(), spec.flows(),
+                        spec.rules().keySet(), spec.file()))
+                .sorted(Comparator.comparing(UseCaseSpec::id))
+                .toList();
     }
 
     private static List<TestReference> readTestReferences() {
@@ -293,16 +274,6 @@ class UseCaseTraceabilityTest {
         return references.stream()
                 .filter(reference -> reference.useCaseId().equals(useCaseId))
                 .map(TestReference::scenario);
-    }
-
-    private static Set<String> headings(Pattern pattern, String markdown,
-                                        Function<Matcher, String> key) {
-        Set<String> found = new LinkedHashSet<>();
-        Matcher matcher = pattern.matcher(markdown);
-        while (matcher.find()) {
-            found.add(key.apply(matcher));
-        }
-        return found;
     }
 
     private static String mainScenarioDefault() {

@@ -11,7 +11,7 @@
 #   aiup-sensors-ran        the change set the last green sensor run saw
 #                           (record-sensor-run.sh); its mtime is when
 #   aiup-smoke-ran          the hook change set the last green smoke.sh saw
-#   aiup-spec-status        every UC/TC Status: line as last seen
+#   aiup-spec-status        every UC/TC @status: tag as last seen
 #                           (check-spec-status.sh)
 #   aiup-coverage-checked/  one file per UC/TC id whose coverage was audited
 #                           in this session (record-coverage-check.sh)
@@ -154,10 +154,10 @@ aiup_sensor_reports_ok() {
     return 0
 }
 
-# The value after "Status:**" on a line, trailing blanks removed. Tolerates a
-# line fragment that starts mid-way, as an Edit's old_string may.
+# The value of the @status: tag on a line of tags. Tolerates a line fragment
+# that starts mid-way, as an Edit's old_string may.
 aiup_status_value() {
-    sed -E 's/.*Status:\*\*[[:space:]]*//; s/[[:space:]]+$//' <<<"$1"
+    sed -E 's/.*@status:([^[:space:]]*).*/\1/' <<<"$1"
 }
 
 # A status that switches a traceability sensor on: Done / Tested on a use
@@ -184,15 +184,15 @@ aiup_spec_id() {
     basename "$1" | grep -oE '^(UC|TC)-[0-9]{3}'
 }
 
-# Every UC/TC specification in the working tree and the value of its Status:
-# line, "path<TAB>value" per line, sorted.
+# Every UC/TC specification in the working tree and the value of its @status:
+# tag, "path<TAB>value" per line, sorted.
 aiup_status_lines() {
     local path value
     (
         cd "$(aiup_root)" || exit 0
-        for path in docs/use_cases/UC-*.md docs/test_cases/TC-*.md; do
+        for path in docs/use_cases/UC-*.feature docs/test_cases/TC-*.feature; do
             [ -f "$path" ] || continue
-            value=$(aiup_status_value "$(grep -m1 'Status:\*\*' "$path" || true)")
+            value=$(aiup_status_value "$(grep -m1 '@status:' "$path" || true)")
             printf '%s\t%s\n' "$path" "$value"
         done
     ) | sort

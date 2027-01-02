@@ -24,7 +24,7 @@ import java.util.Optional;
  * <ul>
  *   <li>surrounding spaces are removed from the name before it is validated
  *       (UC-007/008 BR-006)</li>
- *   <li>name required and at most as long as PET.name in {@code docs/entity_model.md}
+ *   <li>name required and at most as long as PET.name in {@code docs/entity_model.feature}
  *       (UC-007/008 BR-004)</li>
  *   <li>birthDate required and not in the future (UC-007/008 BR-002)</li>
  *   <li>type required (UC-007 BR-003); on update the current type stays selected
@@ -46,7 +46,7 @@ public class PetForm extends FormLayout {
     private static final String REQUIRED = "required";
     private static final String INVALID_DATE = "invalid date";
 
-    /** Column length of PET.name in {@code docs/entity_model.md}. */
+    /** Column length of PET.name in {@code docs/entity_model.feature}. */
     static final int NAME_LENGTH = 30;
 
     public PetForm(List<PetType> availableTypes) {

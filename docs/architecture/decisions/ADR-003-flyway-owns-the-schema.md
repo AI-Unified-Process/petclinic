@@ -10,7 +10,7 @@
 [ADR-001](ADR-001-jooq-instead-of-jpa.md) generates Java from a database schema,
 so something has to define that schema. Three candidates: an ORM generating it
 from entities (excluded with JPA), a hand-maintained SQL file, or versioned
-migrations. The entity model in [`../../entity_model.md`](../../entity_model.md)
+migrations. The entity model in [`../../entity_model.feature`](../../entity_model.feature)
 is the specification; NFR-009 requires the schema to reproduce it exactly, which
 means the schema needs to be reviewable as text next to that document.
 

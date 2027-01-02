@@ -11,20 +11,25 @@ first (`docs/`) and generating code against them.
 **`docs/` is the source of truth, not the code.** When asked to implement
 something, read the relevant spec first:
 
-- `docs/entity_model.md` — ER diagram + attribute tables with validation
-  rules. The schema in Flyway migrations must match this.
-- `docs/use_cases.puml` — PlantUML actor/use-case diagram.
-- `docs/use_cases/UC-NNN-*.md` — one file per use case with preconditions,
-  main success scenario, alternative flows, postconditions, business rules.
+**The specification is Gherkin, and only Gherkin.** Every scenario runs against
+the application (`FeaturesTest`, step definitions in the test package
+`features`). Ids, status, requirements, and priority are tags.
+
+- `docs/vision.feature`, `docs/requirements.feature`, `docs/quality.feature` —
+  the vision, the functional requirements, the NFRs and constraints.
+- `docs/entity_model.feature` — one table of attributes per entity, compared
+  with the migrated schema.
+- `docs/use_cases/UC-NNN-*.feature` — one file per use case. The main success
+  scenario, one or more scenarios per alternative flow (`A1: <flow> - <variant>`),
+  and one `Rule: BR-NNN: <name>` per business rule.
   UI flows, field labels, and navigation come from these.
   Business rules are numbered per use case. A rule several use cases share
   is stated once, in the use case that introduced it, and cited by the others
   as `UC-NNN BR-NNN`, so follow the citation before implementing that rule.
   **No business rule belongs in `docs/architecture/`**.
-- `docs/processes/*.bpmn` — BPMN 2.0 business process models (editable in
-  AIUP Studio). Each activity is named `UC-NNN <Use Case Name>`, each lane is
-  an actor; `aiup-core:test-case` derives one test case per path.
-- `docs/test_cases/TC-NNN-*.md` — end-to-end journeys spanning several use
+- `docs/processes.feature` — the business processes as text, one rule per
+  process with its paths.
+- `docs/test_cases/TC-NNN-*.feature` — end-to-end journeys spanning several use
   cases; each is verified by a Playwright `TC<NNN><Name>IT`.
 - `docs/architecture/` — the 4+1 views (logical, process, development,
   physical), the code and test conventions, and the ADRs behind them. The use
@@ -36,8 +41,9 @@ Four sensors (`./mvnw test`) enforce the links between the documents and the
 code: `UseCaseTraceabilityTest`, `TestCaseTraceabilityTest`,
 `BusinessRuleTraceabilityTest` — between the business rules of the use cases
 and the rules and requirements they cite — and `RequirementTraceabilityTest`, between
-`docs/requirements.md` and the `**Requirements:**` line of every use case.
-Because of the first two a `Status:` line (`Done`/`Tested` on a use case,
+the requirements in `docs/requirements.feature` and `docs/quality.feature` and the
+tags of every use case.
+Because of the first two a `@status:` tag (`Done`/`Tested` on a use case,
 `Automated` on a test case) is an assertion that switches the sensor on, not a
 label — run
 `aiup-core:use-case-coverage UC-NNN` (or `aiup-core:test-case-coverage TC-NNN`)
@@ -113,7 +119,7 @@ exercises.** Only `./mvnw verify` produces the merged report. Details:
 ## When to read the detailed guides
 
 - **Before implementing a use case** → read the corresponding
-  `docs/use_cases/UC-NNN-*.md` spec first, and follow every `UC-NNN BR-NNN`
+  `docs/use_cases/UC-NNN-*.feature` spec first, and follow every `UC-NNN BR-NNN`
   citation in its business rules into the use case it names. Together they define
   preconditions, the main success scenario, alternative flows, postconditions,
   business rules, field labels, and navigation. The spec is the source of
@@ -139,7 +145,7 @@ exercises.** Only `./mvnw verify` produces the merged report. Details:
 
 - **Before changing `.claude/` or wondering why a turn refuses to end** → the
   hooks in `.claude/hooks/` enforce what the sensors cannot: that they actually
-  ran before work is reported as done, and that a `Status:` line is not set
+  ran before work is reported as done, and that a `@status:` tag is not set
   without a coverage audit. They read the repository, not the tool call, and
   accept only positive evidence (a fresh Surefire report, a finished audit). See
   *Agent guardrails* in
@@ -162,6 +168,10 @@ them and the code is a bug to fix, not a style preference to ignore.
 
 ## Skills available for this project
 
+**The `aiup-core` skills and AI Unified Process Studio read and write Markdown,
+PlantUML, and BPMN.** On this branch they do not find the specification. Use them
+for their method only, and write the result as Gherkin.
+
 Prefer these over ad-hoc generation:
 
 - `aiup-core:entity-model`, `aiup-core:use-case-spec`,
@@ -179,12 +189,12 @@ Prefer these over ad-hoc generation:
   `aiup-vaadin:vaadin-flow-ui-test` writes server-side view tests
   (`SpringBrowserlessTest`, `find()` locators) named `UC<NNN><Name>Test`, run
   by `./mvnw test`; see `docs/architecture/testing.md`.
-- `aiup-core:test-case` — author `docs/test_cases/TC-NNN-*.md`;
+- `aiup-core:test-case` — author `docs/test_cases/TC-NNN-*.feature`;
   `aiup-core:test-case-implement TC-NNN` automates it with
   `aiup-vaadin:vaadin-e2e-test` (Playwright + Drama Finder,
   `TC<NNN><Name>IT`, run by `./mvnw verify`).
 - `aiup-core:use-case-coverage UC-NNN` / `aiup-core:test-case-coverage TC-NNN`
-  — audit a UC/TC against code and tests before changing its `Status:` line.
+  — audit a UC/TC against code and tests before changing its `@status:` tag.
   Both run aiup-core's read-only `uc-coverage-layered` agent, whose finish is
   the evidence the status hooks ask for.
 - `aiup-core:architecture-test ADR-NNN` — ArchUnit rules for an accepted ADR,

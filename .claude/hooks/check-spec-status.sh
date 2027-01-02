@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 #
-# PostToolUse(every tool) — notice a Status: line that changed, whoever changed it.
+# PostToolUse(every tool) — notice a @status: tag that changed, whoever changed it.
 #
 # guard-spec-status.sh sees an Edit or a Write before it happens; a sed, a
 # heredoc or a script goes past it. So this one does not look at the tool call
 # at all: after every call it reads the specifications themselves, compares
-# each Status: with the value last seen, and reports one that now asserts
+# each @status: with the value last seen, and reports one that now asserts
 # Done / Tested / Automated without a coverage audit behind it. It reports
 # once per change — the new value becomes the one last seen either way — and
 # the Stop hook then holds the turn until the sensors have judged the claim.
@@ -41,10 +41,10 @@ done <<<"$current"
 [ -n "$flagged" ] || exit 0
 
 cat >&2 <<MSG
-A Status: line changed without a coverage audit behind it:
+A @status: tag changed without a coverage audit behind it:
 
 $flagged
-That line is an assertion the traceability sensors act on, not a label. Either
+That tag is an assertion the traceability sensors act on, not a label. Either
 put the previous value back, or run
 
   aiup-core:use-case-coverage UC-NNN    (a use case)

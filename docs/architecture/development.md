@@ -261,7 +261,7 @@ public class PetRepository {
   back onto the right field. A view calls the repository only after validation
   passes, and never validates by hand.
 - **The form enforces the lengths of the entity model.** Every text column has a
-  length in [`../entity_model.md`](../entity_model.md) and a matching `VARCHAR`
+  length in [`../entity_model.feature`](../entity_model.feature) and a matching `VARCHAR`
   in the migration; the form mirrors it with `setMaxLength`, a constraint the
   component validates on the server as well as in the browser, plus the error
   message through the field's `I18n` — it is empty by default, and an empty
@@ -321,7 +321,7 @@ public class PetRepository {
 ## Flyway
 
 - Production migrations: `src/main/resources/db/migration/V*.sql`. They
-  reproduce [`../entity_model.md`](../entity_model.md) exactly (NFR-009) — the
+  reproduce [`../entity_model.feature`](../entity_model.feature) exactly (NFR-009) — the
   migrations effectively *are* the schema DSL.
 - Test seed data: `src/test/resources/db/migration/` (test classpath only —
   Flyway picks both up when tests run).
@@ -364,15 +364,15 @@ is the dispatch hook for AI Unified Process Studio and is not edited by hand.
 The traceability sensors and the ArchUnit rules are post-hoc — they catch drift
 once somebody runs them. The Claude Code hooks in `.claude/hooks/`, wired up by
 `.claude/settings.json`, cover what a test cannot reach: that the sensors ran in
-this session, and that a `Status:` line was audited before it was set
+this session, and that a `@status:` tag was audited before it was set
 ([ADR-010](decisions/ADR-010-hooks-guard-the-session.md),
 [ADR-011](decisions/ADR-011-guards-read-state-and-demand-evidence.md)):
 
 | Hook                       | Event                                  | What it does                                                                                                                                                                       |
 |----------------------------|----------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `session-start.sh`         | `SessionStart`                         | records the commit the session started on and when, drops the previous session's markers, and takes a first reading of every `Status:` line                                        |
-| `guard-spec-status.sh`     | `PreToolUse` (Edit, Write)             | refuses an edit that sets a `Status:` to `Done`, `Tested` or `Automated` unless a coverage audit of that specification finished in this session after the last change under `src/` |
-| `check-spec-status.sh`     | `PostToolUse` (every tool)             | rereads every `Status:` line after each tool call and reports one that now asserts coverage without an audit behind it — whichever tool changed it, `sed` and heredocs included    |
+| `session-start.sh`         | `SessionStart`                         | records the commit the session started on and when, drops the previous session's markers, and takes a first reading of every `@status:` tag                                        |
+| `guard-spec-status.sh`     | `PreToolUse` (Edit, Write)             | refuses an edit that sets a `@status:` to `Done`, `Tested` or `Automated` unless a coverage audit of that specification finished in this session after the last change under `src/` |
+| `check-spec-status.sh`     | `PostToolUse` (every tool)             | rereads every `@status:` tag after each tool call and reports one that now asserts coverage without an audit behind it — whichever tool changed it, `sed` and heredocs included    |
 | `record-coverage-check.sh` | `SubagentStop` (`uc-coverage-layered`) | records that `/use-case-coverage` or `/test-case-coverage` audited a UC or TC: the evidence the two guards above ask for                                                           |
 | `record-sensor-run.sh`     | `PostToolUse` (Bash)                   | after a Maven `test` / `verify`, records the change set the sensors saw — if, and only if, every sensor's Surefire report is fresh and green                                       |
 | `require-sensors.sh`       | `Stop`                                 | refuses to end a turn while `src/`, `docs/` or `pom.xml` changed and the sensors have not run since the newest change, or while a hook changed and `smoke.sh` has not              |
@@ -452,12 +452,12 @@ by hand; rerun the layer skill instead.
 
 ## Definition of done for a use case
 
-1. The `UC-NNN-*.md` specification is the input; where code and specification
+1. The `UC-NNN-*.feature` specification is the input; where code and specification
    disagree, the specification wins (C-008).
 2. The code follows the conventions above; `./mvnw test` passes, ArchUnit
    included.
 3. At least one test per use case, each `@Test` carrying `@UseCase` (NFR-006).
 4. `./mvnw verify` is green and coverage has not dropped.
-5. The `Status:` line is updated only after a coverage check.
+5. The `@status:` tag is updated only after a coverage check.
 6. If the change contradicts a view in this folder, the view changes with it —
    and a decision that could have gone the other way gets an [ADR](decisions).

@@ -9,11 +9,9 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -24,8 +22,8 @@ import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
 import static ai.unifiedprocess.petclinic.SpecDocuments.assertNoViolations;
-import static ai.unifiedprocess.petclinic.SpecDocuments.filesIn;
-import static ai.unifiedprocess.petclinic.SpecDocuments.require;
+import static ai.unifiedprocess.petclinic.SpecDocuments.specsIn;
+import static java.util.stream.Collectors.toMap;
 import static java.util.stream.Collectors.toSet;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
@@ -34,9 +32,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
  *
  * <p>{@link UseCaseTraceabilityTest} closes the loop between use cases and the tests
  * that exercise them. Test cases sat outside that loop: a {@code TC-NNN}
- * document could claim {@code Status: Automated} with no journey test behind
- * it, a journey test could outlive the document it automates, and a Flow row
- * could link to a use case that had been renamed away. This sensor closes that
+ * document could claim {@code @status:Automated} with no journey test behind
+ * it, a journey test could outlive the document it automates, and a
+ * journey could name a use case that had been renamed away. This sensor closes that
  * second loop.
  *
  * <p><strong>The two annotations.</strong> {@link UseCase} sits on a method,
@@ -51,8 +49,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
  * <p>The annotation does not merely restate the class name, which would be a
  * second place for the id to drift. It carries {@code useCases}, the journey's
  * itinerary, which the class name cannot express — and that list is checked
- * against the {@code [UC-NNN](…)} links in the document's Flow table, in both
- * directions. The id is checked against the class name, so the two cannot
+ * against the {@code @walks:UC-NNN} tags of the feature, in both directions. The id is checked against the class name, so the two cannot
  * disagree either.
  *
  * <p>Failures list every violation at once rather than stopping at the first.
@@ -79,13 +76,8 @@ class TestCaseTraceabilityTest {
     /** Statuses of {@link UseCaseTraceabilityTest} that assert a use case is finished. */
     private static final Set<String> USE_CASE_CLAIMS_COMPLETE = Set.of("Done", "Tested");
 
-    private static final Pattern TEST_CASE_ID =
-            Pattern.compile("^\\*\\*ID:\\*\\*[ \t]*(TC-\\d{3})[ \t]*$", Pattern.MULTILINE);
-    private static final Pattern USE_CASE_ID =
-            Pattern.compile("^\\*\\*Use Case ID:\\*\\*[ \t]*(UC-\\d{3})[ \t]*$", Pattern.MULTILINE);
-    /** A Flow row's Use Case column: a markdown link such as {@code [UC-003](../use_cases/UC-003-x.md)}. */
-    private static final Pattern USE_CASE_LINK =
-            Pattern.compile("\\[(UC-\\d{3})]\\(([^)]+)\\)");
+    /** {@code @walks:UC-003}: a use case the journey walks through. */
+    private static final String WALKS_TAG = "walks:";
     /** {@code TC003VisitBookedForNewCustomerIT} — the journey test naming rule from the testing guidelines. */
     private static final Pattern JOURNEY_CLASS = Pattern.compile("^TC(\\d{3})\\w*IT$");
 
@@ -93,16 +85,12 @@ class TestCaseTraceabilityTest {
     private static Map<String, String> useCaseStatusById;
     private static List<JourneyTest> journeyTests;
 
-    /** One {@code docs/test_cases/TC-NNN-*.md} file. */
-    private record TestCaseSpec(String id, String status, Set<UseCaseLink> useCaseLinks, Path file) {
+    /** One {@code docs/test_cases/TC-NNN-*.feature} file. */
+    private record TestCaseSpec(String id, String status, Set<String> useCases, Path file) {
 
         boolean claimsAutomated() {
             return AUTOMATED.equals(status);
         }
-    }
-
-    /** One {@code [UC-NNN](path)} link out of a Flow row. */
-    private record UseCaseLink(String useCaseId, String target) {
     }
 
     /**
@@ -142,7 +130,7 @@ class TestCaseTraceabilityTest {
                         + " — tests must run with the project root as working directory");
         assertFalse(useCaseStatusById.isEmpty(),
                 "No use case specifications found in " + USE_CASE_DIR.toAbsolutePath()
-                        + ", so the Flow links below could not be resolved");
+                        + ", so the @walks tags below could not be resolved");
     }
 
     // --- Referential integrity: the document must point at things that exist ---
@@ -152,27 +140,17 @@ class TestCaseTraceabilityTest {
         assertNoViolations("Test cases with an unknown status",
                 testCases.stream()
                         .filter(testCase -> !VALID_STATUSES.contains(testCase.status()))
-                        .map(testCase -> testCase.file() + " declares '**Status:** " + testCase.status()
+                        .map(testCase -> testCase.file() + " declares '@status:" + testCase.status()
                                 + "', which is not one of " + sorted(VALID_STATUSES)));
     }
 
     @Test
-    void everyUseCaseLinkedFromAFlowResolves() {
-        List<String> violations = new ArrayList<>();
-        testCases.forEach(testCase -> testCase.useCaseLinks().forEach(link -> {
-            Path target = testCase.file().getParent().resolve(link.target()).normalize();
-            if (!Files.isRegularFile(target)) {
-                violations.add(testCase.id() + " links " + link.useCaseId() + " to " + link.target()
-                        + ", which resolves to no file (" + target + ")");
-            } else if (!useCaseStatusById.containsKey(link.useCaseId())) {
-                violations.add(testCase.id() + " links " + link.useCaseId()
-                        + ", which has no specification in " + USE_CASE_DIR);
-            } else if (!target.getFileName().toString().startsWith(link.useCaseId() + "-")) {
-                violations.add(testCase.id() + " labels the link to " + target.getFileName()
-                        + " as " + link.useCaseId() + ", which is a different use case");
-            }
-        }));
-        assertNoViolations("Flow rows linking a use case that does not exist", violations.stream());
+    void everyWalkedUseCaseExists() {
+        assertNoViolations("Journeys walking a use case that does not exist",
+                testCases.stream().flatMap(testCase -> testCase.useCases().stream()
+                        .filter(useCaseId -> !useCaseStatusById.containsKey(useCaseId))
+                        .map(useCaseId -> testCase.id() + " is tagged @" + WALKS_TAG + useCaseId
+                                + ", which has no specification in " + USE_CASE_DIR)));
     }
 
     // --- The two links, checked in both directions -----------------------------
@@ -206,7 +184,7 @@ class TestCaseTraceabilityTest {
                         .filter(journey -> journey.idFromName() != null && journey.annotation() == null)
                         .map(journey -> journey.className() + " has no @TestCase annotation."
                                 + " Add @TestCase(id = \"" + journey.idFromName()
-                                + "\", useCases = {…}) naming the use cases its Flow walks through"));
+                                + "\", useCases = {…}) naming the use cases its journey walks through"));
     }
 
     /**
@@ -248,11 +226,11 @@ class TestCaseTraceabilityTest {
 
     /**
      * The itinerary is the one thing the class name cannot carry, so it is the
-     * one thing worth checking: the annotation and the Flow table must name the
+     * one thing worth checking: the annotation and the @walks tags must name the
      * same use cases, or the test and the document have drifted apart.
      */
     @Test
-    void theAnnotatedUseCasesMatchTheFlow() {
+    void theAnnotatedUseCasesMatchTheWalkedOnes() {
         List<String> violations = new ArrayList<>();
         annotatedJourneyTests().forEach(journey -> {
             TestCaseSpec spec = specFor(journey.testCaseId());
@@ -260,25 +238,24 @@ class TestCaseTraceabilityTest {
                 return; // everyJourneyTestHasATestCase already reports this
             }
             Set<String> annotated = new LinkedHashSet<>(journey.annotation().useCases());
-            Set<String> inFlow = new LinkedHashSet<>();
-            spec.useCaseLinks().forEach(link -> inFlow.add(link.useCaseId()));
+            Set<String> walked = spec.useCases();
             annotated.stream()
-                    .filter(useCaseId -> !inFlow.contains(useCaseId))
+                    .filter(useCaseId -> !walked.contains(useCaseId))
                     .forEach(useCaseId -> violations.add(journey.className() + " declares use case "
-                            + useCaseId + ", which no Flow row of " + spec.file() + " links"));
-            inFlow.stream()
+                            + useCaseId + ", but " + spec.file() + " carries no @" + WALKS_TAG + useCaseId + " tag"));
+            walked.stream()
                     .filter(useCaseId -> !annotated.contains(useCaseId))
                     .forEach(useCaseId -> violations.add(spec.file() + " walks " + useCaseId
-                            + " in its Flow, but " + journey.className()
+                            + ", but " + journey.className()
                             + " does not name it in @TestCase(useCases = …)"));
         });
-        assertNoViolations("@TestCase itineraries disagreeing with the Flow table", violations.stream());
+        assertNoViolations("@TestCase itineraries disagreeing with the @walks tags", violations.stream());
     }
 
     // --- Cross-layer consistency ------------------------------------------------
 
     /**
-     * An automated journey walks through its Flow's use cases and passes, so
+     * An automated journey walks through its use cases and passes, so
      * those use cases are demonstrably finished. A use case still sitting at
      * Draft underneath a green end-to-end test means one of the two status lines
      * is lying.
@@ -287,9 +264,7 @@ class TestCaseTraceabilityTest {
     void automatedTestCasesOnlyWalkCompletedUseCases() {
         List<String> violations = new ArrayList<>();
         testCases.stream().filter(TestCaseSpec::claimsAutomated).forEach(testCase ->
-                testCase.useCaseLinks().stream()
-                        .map(UseCaseLink::useCaseId)
-                        .distinct()
+                testCase.useCases().stream()
                         .filter(useCaseStatusById::containsKey)
                         .filter(useCaseId -> !USE_CASE_CLAIMS_COMPLETE.contains(useCaseStatusById.get(useCaseId)))
                         .forEach(useCaseId -> violations.add(testCase.id() + " is '" + AUTOMATED
@@ -301,37 +276,15 @@ class TestCaseTraceabilityTest {
     // --- Reading the two sides -------------------------------------------------
 
     private static List<TestCaseSpec> readTestCases() throws IOException {
-        List<TestCaseSpec> parsed = new ArrayList<>();
-        for (Path file : filesIn(TEST_CASE_DIR, "TC-")) {
-            String markdown = Files.readString(file);
-            parsed.add(new TestCaseSpec(
-                    require(TEST_CASE_ID, markdown, file, "**ID:** TC-NNN"),
-                    require(SpecDocuments.STATUS, markdown, file, "**Status:** <status>"),
-                    useCaseLinks(markdown),
-                    file));
-        }
-        return List.copyOf(parsed);
-    }
-
-    private static Set<UseCaseLink> useCaseLinks(String markdown) {
-        Set<UseCaseLink> links = new LinkedHashSet<>();
-        Matcher matcher = USE_CASE_LINK.matcher(markdown);
-        while (matcher.find()) {
-            links.add(new UseCaseLink(matcher.group(1), matcher.group(2).trim()));
-        }
-        return links;
+        return specsIn(TEST_CASE_DIR, "TC-").stream()
+                .map(spec -> new TestCaseSpec(spec.id("TC-"), spec.status(), spec.tagValues(WALKS_TAG), spec.file()))
+                .toList();
     }
 
     /** Only the id and the status — the rest of a use case is {@link UseCaseTraceabilityTest}'s business. */
     private static Map<String, String> readUseCaseStatuses() throws IOException {
-        Map<String, String> statuses = new LinkedHashMap<>();
-        for (Path file : filesIn(USE_CASE_DIR, "UC-")) {
-            String markdown = Files.readString(file);
-            statuses.put(
-                    require(USE_CASE_ID, markdown, file, "**Use Case ID:** UC-NNN"),
-                    require(SpecDocuments.STATUS, markdown, file, "**Status:** <status>"));
-        }
-        return Map.copyOf(statuses);
+        return specsIn(USE_CASE_DIR, "UC-").stream()
+                .collect(toMap(spec -> spec.id("UC-"), SpecDocuments.Spec::status));
     }
 
     /**

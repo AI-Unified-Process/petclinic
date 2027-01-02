@@ -39,7 +39,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Executes test case TC-003 (docs/test_cases/TC-003-visit-booked-for-new-customer.md),
+ * Executes test case TC-003 (docs/test_cases/TC-003-visit-booked-for-new-customer.feature),
  * the Register New Owner, Add Pet and Book Visit processes
  * (docs/processes/BP-002, BP-004, BP-005): a clinic user searches for a caller by
  * last name and finds nobody (UC-004), registers the owner (UC-003), adds a pet

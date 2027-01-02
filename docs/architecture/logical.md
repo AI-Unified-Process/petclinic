@@ -1,7 +1,7 @@
 # Logical View
 
 **Question:** Which business building blocks does the system consist of?  
-**Artifacts:** this document, [`../entity_model.md`](../entity_model.md)  
+**Artifacts:** this document, [`../entity_model.feature`](../entity_model.feature)  
 **Notation:** Mermaid for diagrams, Markdown tables for attributes and rules  
 **For the agent:** where new code belongs, which entities already exist, and
 which rules hold for an attribute. The entity model is the schema: do not invent

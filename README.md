@@ -62,10 +62,14 @@ git switch -c my-experiment start
 The specifications that drive the implementation live in [`docs/`](docs/) and are the source of truth — when the code
 and a use case disagree, the use case wins:
 
-- [`docs/vision.md`](docs/vision.md) — the problem and the goals
-- [`docs/requirements.md`](docs/requirements.md) — functional and non-functional requirements
-- [`docs/entity_model.md`](docs/entity_model.md) — the domain model as a Mermaid ER diagram
-- [`docs/use_cases.puml`](docs/use_cases.puml) — PlantUML use case diagram
+On this branch Gherkin is the only specification format. Every scenario runs against the application with
+`./mvnw test -Dtest=FeaturesTest`; the step definitions are in `src/test/java/.../features`.
+
+- [`docs/vision.feature`](docs/vision.feature) — the problem and the goals
+- [`docs/requirements.feature`](docs/requirements.feature) — functional requirements
+- [`docs/quality.feature`](docs/quality.feature) — non-functional requirements and constraints
+- [`docs/entity_model.feature`](docs/entity_model.feature) — the domain model, compared with the schema
+- [`docs/processes.feature`](docs/processes.feature) — the business processes
 - [`docs/use_cases/`](docs/use_cases) — one specification per use case
 - [`docs/test_cases/`](docs/test_cases) — end-to-end journeys spanning several use cases
 - [`docs/architecture/`](docs/architecture) — the 4+1 views (logical, process, development, physical), the code and

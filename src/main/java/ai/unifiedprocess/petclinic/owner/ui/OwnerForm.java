@@ -21,7 +21,7 @@ import java.util.Optional;
  *       must not be blank — a value of only spaces counts as blank</li>
  *   <li>telephone must match {@code \d{10}}</li>
  *   <li>every field is at most as long as its OWNER column in
- *       {@code docs/entity_model.md}, so an over-long value is a field error
+ *       {@code docs/entity_model.feature}, so an over-long value is a field error
  *       and never a constraint violation</li>
  *   <li>a rejected submit leaves every entered value in its field</li>
  * </ul>
@@ -33,7 +33,7 @@ import java.util.Optional;
  */
 public class OwnerForm extends FormLayout {
 
-    /** Column lengths of OWNER in {@code docs/entity_model.md}. */
+    /** Column lengths of OWNER in {@code docs/entity_model.feature}. */
     static final int NAME_LENGTH = 30;
     static final int ADDRESS_LENGTH = 255;
     static final int CITY_LENGTH = 80;

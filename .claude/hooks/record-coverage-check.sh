@@ -2,7 +2,7 @@
 #
 # SubagentStop(uc-coverage-layered) — remember that a coverage audit finished.
 #
-# guard-spec-status.sh and check-spec-status.sh accept an asserting Status:
+# guard-spec-status.sh and check-spec-status.sh accept an asserting @status:
 # only after /use-case-coverage or /test-case-coverage has audited that
 # specification, and both run the audit in aiup-core's read-only
 # uc-coverage-layered agent. Its stop is
