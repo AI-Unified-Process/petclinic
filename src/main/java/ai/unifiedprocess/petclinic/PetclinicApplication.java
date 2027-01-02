@@ -6,13 +6,12 @@ import com.vaadin.flow.theme.aura.Aura;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
+@SpringBootApplication
 @StyleSheet(Aura.STYLESHEET)
 @StyleSheet("styles.css")
-@SpringBootApplication
 public class PetclinicApplication implements AppShellConfigurator {
 
     public static void main(String[] args) {
         SpringApplication.run(PetclinicApplication.class, args);
     }
-
 }
