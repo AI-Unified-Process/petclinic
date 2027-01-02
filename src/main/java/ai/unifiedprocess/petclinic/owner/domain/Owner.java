@@ -1,23 +1,16 @@
 package ai.unifiedprocess.petclinic.owner.domain;
 
-import java.io.Serializable;
+import ai.unifiedprocess.petclinic.system.domain.ResourceNotFoundException;
+import java.util.List;
 
-/**
- * A pet owner registered with the clinic.
- *
- * <p>See {@code docs/entity_model.feature} → OWNER. All textual attributes are
- * mandatory; {@code telephone} is ten digits (validated in the UI layer).
- * {@code id} is {@code null} for unsaved owners.
- */
-public record Owner(
-        Integer id,
-        String firstName,
-        String lastName,
-        String address,
-        String city,
-        String telephone) implements Serializable {
+/** An owner with their pets by name and each pet's visits by date. */
+public record Owner(int id, ContactDetails contact, List<Pet> pets) {
 
-    public static Owner empty() {
-        return new Owner(null, "", "", "", "", "");
+    /** A pet is only reachable through the owner who owns it (UC-009 BR-003). */
+    public Pet pet(int petId) {
+        return pets.stream()
+                .filter(pet -> pet.id() == petId)
+                .findFirst()
+                .orElseThrow(ResourceNotFoundException::pet);
     }
 }

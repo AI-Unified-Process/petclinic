@@ -1,40 +1,62 @@
-@import "petclinic-theme.css";
-
-/*
- * Application styles on top of the Aura theme. Components get a semantic class
- * name from Java (addClassNames), the look lives here — never inline styles.
- * Use Aura / base style properties (--aura-*, --vaadin-*) so light and dark
- * color schemes keep working.
- */
-
-.app-header {
-  padding-inline: var(--vaadin-padding-m);
-}
-
 .app-title {
-  font-size: var(--aura-font-size-l);
+  font-size: var(--lumo-font-size-l);
+  font-weight: 600;
+}
+
+.welcome-logo {
+  width: min(100%, 22rem);
+}
+
+.welcome-pets {
+  width: min(100%, 36rem);
+}
+
+.entry-form {
+  width: 100%;
+  max-width: 36rem;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--lumo-space-xs) var(--lumo-space-l);
   margin: 0;
 }
 
-.page-heading {
+.facts dt {
+  color: var(--lumo-secondary-text-color);
+}
+
+.facts dd {
   margin: 0;
+  overflow-wrap: anywhere;
 }
 
-.secondary-text {
-  color: var(--vaadin-text-color-secondary);
+.pet-panel {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--lumo-space-m) var(--lumo-space-xl);
+  width: 100%;
+  box-sizing: border-box;
+  padding: var(--lumo-space-m);
+  border: 1px solid var(--lumo-contrast-10pct);
+  border-radius: var(--lumo-border-radius-l);
 }
 
-.error-panel {
-  padding: var(--vaadin-padding-l);
+.visit-history {
+  flex: 1 1 18rem;
 }
 
-.pet-card {
-  border: 1px solid var(--vaadin-border-color-secondary);
-  border-radius: var(--vaadin-radius-s);
-  padding: var(--vaadin-padding-s);
-  margin-bottom: var(--vaadin-gap-s);
+.visit-history th,
+.visit-history td {
+  padding: var(--lumo-space-xs) var(--lumo-space-l) var(--lumo-space-xs) 0;
+  text-align: start;
+  vertical-align: top;
+  overflow-wrap: anywhere;
 }
 
-.pet-name {
-  margin: 0;
+.visit-history th {
+  color: var(--lumo-secondary-text-color);
+  font-weight: 500;
 }

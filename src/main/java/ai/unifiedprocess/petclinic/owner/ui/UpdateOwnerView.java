@@ -1,77 +1,42 @@
 package ai.unifiedprocess.petclinic.owner.ui;
 
-import ai.unifiedprocess.petclinic.core.ui.MainLayout;
-import ai.unifiedprocess.petclinic.core.ui.ResourceNotFoundException;
-import ai.unifiedprocess.petclinic.owner.domain.Owner;
 import ai.unifiedprocess.petclinic.owner.domain.OwnerRepository;
-import com.vaadin.flow.component.button.Button;
-import com.vaadin.flow.component.button.ButtonVariant;
+import ai.unifiedprocess.petclinic.system.ui.FormActions;
+import ai.unifiedprocess.petclinic.system.ui.MainLayout;
+import ai.unifiedprocess.petclinic.system.ui.Messages;
 import com.vaadin.flow.component.html.H2;
-import com.vaadin.flow.component.notification.Notification;
-import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.router.BeforeEnterEvent;
 import com.vaadin.flow.router.BeforeEnterObserver;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 
-/**
- * UC-006 Update Owner.
- *
- * <p>Route {@code /owners/:ownerId/edit}. Pre-fills the {@link OwnerForm}
- * with the existing owner and, on successful submit, returns to the
- * Owner Details view with the "Owner Values Updated" notification.
- */
-@Route(value = "owners/:ownerId/edit", layout = MainLayout.class)
+/** UC-006 Update Owner. */
+@Route(value = OwnerRoutes.OWNER + "/edit", layout = MainLayout.class)
 @PageTitle("Edit Owner")
 public class UpdateOwnerView extends VerticalLayout implements BeforeEnterObserver {
 
-    static final String SUCCESS_MESSAGE = "Owner Values Updated";
-    static final String ERROR_MESSAGE = "There was an error in updating the owner.";
+    private final OwnerRepository owners;
+    private final OwnerForm form = new OwnerForm();
+    private int ownerId;
 
-    private final OwnerForm ownerForm;
-
-    private final transient OwnerRepository ownerRepository;
-    private Integer currentOwnerId;
-
-    public UpdateOwnerView(OwnerRepository ownerRepository) {
-        this.ownerRepository = ownerRepository;
-        setSizeFull();
-
-        H2 heading = new H2("Edit Owner");
-        heading.addClassNames("page-heading");
-
-        ownerForm = new OwnerForm();
-
-        Button saveButton = new Button("Update Owner", click -> save());
-        saveButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
-
-        Button cancelButton = new Button("Cancel", click -> getUI().ifPresent(ui ->
-                ui.navigate(ViewOwnerDetailsView.class, OwnerRouteParameters.forOwner(currentOwnerId))));
-
-        add(heading, ownerForm, new HorizontalLayout(saveButton, cancelButton));
+    UpdateOwnerView(OwnerRepository owners) {
+        this.owners = owners;
+        add(new H2("Edit Owner"), form,
+                new FormActions("Update Owner", this::submit, () -> OwnerRoutes.openDetails(ownerId)));
     }
 
     @Override
     public void beforeEnter(BeforeEnterEvent event) {
-        Integer ownerId = event.getRouteParameters()
-                .getInteger(OwnerRouteParameters.OWNER_ID)
-                .orElseThrow(ResourceNotFoundException::owner);
-        // A3: owner not found → UC-010 A1
-        Owner owner = ownerRepository.findById(ownerId)
-                .orElseThrow(ResourceNotFoundException::owner);
-        currentOwnerId = owner.id();
-        ownerForm.read(owner);
+        ownerId = OwnerRoutes.ownerId(event);
+        form.show(owners.get(ownerId).contact());
     }
 
-    private void save() {
-        ownerForm.validateAndRead(currentOwnerId).ifPresentOrElse(
-                owner -> {
-                    ownerRepository.update(owner);
-                    Notification.show(SUCCESS_MESSAGE);
-                    getUI().ifPresent(ui -> ui.navigate(
-                            ViewOwnerDetailsView.class, OwnerRouteParameters.forOwner(owner.id())));
-                },
-                () -> Notification.show(ERROR_MESSAGE));
+    private void submit() {
+        form.entries().ifPresentOrElse(contact -> {
+            owners.update(ownerId, contact);
+            Messages.success("Owner Values Updated");
+            OwnerRoutes.openDetails(ownerId);
+        }, () -> Messages.error("There was an error in updating the owner."));
     }
 }

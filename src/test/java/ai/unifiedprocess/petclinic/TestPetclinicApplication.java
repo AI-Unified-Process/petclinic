@@ -1,20 +1,12 @@
 package ai.unifiedprocess.petclinic;
 
+import ai.unifiedprocess.petclinic.support.TestDatabase;
 import org.springframework.boot.SpringApplication;
 
-/**
- * Local development entry point for {@code ./mvnw spring-boot:test-run}:
- * the application with a Testcontainers-backed PostgreSQL. Opening the
- * browser is a convenience of this entry point only, so the property is set
- * here rather than in {@code application.properties}, where it would apply
- * to a production start as well.
- */
-public class TestPetclinicApplication {
+/** Starts the application with a PostgreSQL of its own: {@code ./mvnw spring-boot:test-run}. */
+class TestPetclinicApplication {
 
-    public static void main(String[] args) {
-        SpringApplication.from(PetclinicApplication::main)
-                .with(TestcontainersConfiguration.class)
-                .run(args);
+    static void main(String[] args) {
+        SpringApplication.from(PetclinicApplication::main).with(TestDatabase.class).run(args);
     }
-
 }

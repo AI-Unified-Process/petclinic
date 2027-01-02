@@ -1,106 +1,110 @@
 package ai.unifiedprocess.petclinic.owner.domain;
 
+import static ai.unifiedprocess.petclinic.jooq.Tables.OWNERS;
+import static ai.unifiedprocess.petclinic.jooq.Tables.PETS;
+import static ai.unifiedprocess.petclinic.jooq.Tables.TYPES;
+import static ai.unifiedprocess.petclinic.jooq.Tables.VISITS;
+import static org.jooq.Records.mapping;
+import static org.jooq.impl.DSL.multiset;
+import static org.jooq.impl.DSL.row;
+import static org.jooq.impl.DSL.select;
+
+import ai.unifiedprocess.petclinic.system.domain.Alphabetical;
+import ai.unifiedprocess.petclinic.system.domain.ResourceNotFoundException;
+import java.util.List;
+import org.jooq.Condition;
 import org.jooq.DSLContext;
-import org.jooq.Field;
+import org.jooq.SelectField;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
-import java.util.Optional;
-import java.util.stream.Stream;
-
-import static ai.unifiedprocess.demo.petclinic.database.Tables.OWNERS;
-import static ai.unifiedprocess.demo.petclinic.database.Tables.PETS;
-import static org.jooq.Records.mapping;
-import static org.jooq.impl.DSL.*;
-
-/**
- * jOOQ-backed persistence for {@link Owner}. Feeds UC-003…UC-006.
- */
 @Repository
-@Transactional(readOnly = true)
 public class OwnerRepository {
+
+    private static final SelectField<ContactDetails> CONTACT =
+            row(OWNERS.FIRST_NAME, OWNERS.LAST_NAME, OWNERS.ADDRESS, OWNERS.CITY, OWNERS.TELEPHONE)
+                    .mapping(ContactDetails::new);
 
     private final DSLContext dsl;
 
-    public OwnerRepository(DSLContext dsl) {
+    OwnerRepository(DSLContext dsl) {
         this.dsl = dsl;
     }
 
-    /**
-     * Case-insensitive prefix match on last name (BR-001 of UC-004) with each owner's pet names
-     * pre-joined in a single query. An empty prefix returns every owner
-     * (BR-003 of UC-004); results are ordered for stable lazy loading. The
-     * {@code multiset} avoids the N+1 that a per-row
-     * {@link ai.unifiedprocess.petclinic.pet.domain.PetRepository} lookup
-     * would cause in the results grid. Pet names are alphabetical to match
-     * {@code PetRepository.findByOwnerId}.
-     */
-    public Stream<OwnerListing> findListingByLastNamePrefix(String lastNamePrefix, int offset, int limit) {
-        Field<List<String>> petNames = multiset(
-                select(PETS.NAME)
-                        .from(PETS)
-                        .where(PETS.OWNER_ID.eq(OWNERS.ID))
-                        .orderBy(PETS.NAME.asc()))
-                .convertFrom(r -> r.getValues(PETS.NAME));
-
-        return dsl.select(
-                        row(OWNERS.ID, OWNERS.FIRST_NAME, OWNERS.LAST_NAME,
-                                OWNERS.ADDRESS, OWNERS.CITY, OWNERS.TELEPHONE).mapping(Owner::new),
-                        petNames)
+    /** UC-004 BR-002, BR-004: one scroll step of the owners whose last name starts with the given text. */
+    public List<OwnerListEntry> findByLastName(String start, int offset, int limit) {
+        return dsl.select(OWNERS.ID, CONTACT,
+                        multiset(select(PETS.NAME)
+                                .from(PETS)
+                                .where(PETS.OWNER_ID.eq(OWNERS.ID))
+                                .orderBy(Alphabetical.by(PETS.NAME), PETS.ID))
+                                .convertFrom(names -> names.getValues(PETS.NAME)))
                 .from(OWNERS)
-                // UC-004 BR-001: a case-insensitive "starts with" match on last name.
-                // UC-004 BR-003: an empty prefix matches every owner.
-                .where(OWNERS.LAST_NAME.startsWithIgnoreCase(lastNamePrefix == null ? "" : lastNamePrefix))
-                // UC-004 BR-004: sorted by last name, then first name; the id keeps paging stable.
-                .orderBy(OWNERS.LAST_NAME.asc(), OWNERS.FIRST_NAME.asc(), OWNERS.ID.asc())
-                // UC-004 BR-002: only the requested range is fetched, never every match.
+                .where(lastNameStartsWith(start))
+                .orderBy(Alphabetical.by(OWNERS.LAST_NAME), Alphabetical.by(OWNERS.FIRST_NAME), OWNERS.ID)
                 .offset(offset)
                 .limit(limit)
-                .fetch(mapping(OwnerListing::new))
-                .stream();
+                .fetch(mapping(OwnerListEntry::new));
     }
 
-    public int countByLastNamePrefix(String lastNamePrefix) {
-        return dsl.fetchCount(
-                dsl.selectFrom(OWNERS)
-                        // UC-004 BR-001: the count uses the same case-insensitive "starts with" match as the listing.
-                        .where(OWNERS.LAST_NAME.startsWithIgnoreCase(lastNamePrefix == null ? "" : lastNamePrefix)));
+    public int countByLastName(String start) {
+        return dsl.fetchCount(OWNERS, lastNameStartsWith(start));
     }
 
-    public Optional<Owner> findById(Integer id) {
-        return dsl.select(
-                        OWNERS.ID, OWNERS.FIRST_NAME, OWNERS.LAST_NAME,
-                        OWNERS.ADDRESS, OWNERS.CITY, OWNERS.TELEPHONE)
+    /** UC-005: the owner with the pets by name (BR-002) and the visits by date, then order of booking (BR-001). */
+    public Owner get(int id) {
+        return dsl.select(OWNERS.ID, CONTACT,
+                        multiset(select(PETS.ID,
+                                row(PETS.NAME, PETS.BIRTH_DATE, row(TYPES.ID, TYPES.NAME).mapping(PetType::new))
+                                        .mapping(PetDetails::new),
+                                multiset(select(VISITS.VISIT_DATE, VISITS.DESCRIPTION)
+                                        .from(VISITS)
+                                        .where(VISITS.PET_ID.eq(PETS.ID))
+                                        .orderBy(VISITS.VISIT_DATE, VISITS.ID))
+                                        .convertFrom(visits -> visits.map(mapping(Visit::new))))
+                                .from(PETS)
+                                .join(TYPES).on(TYPES.ID.eq(PETS.TYPE_ID))
+                                .where(PETS.OWNER_ID.eq(OWNERS.ID))
+                                .orderBy(Alphabetical.by(PETS.NAME), PETS.ID))
+                                .convertFrom(pets -> pets.map(mapping(Pet::new))))
                 .from(OWNERS)
                 .where(OWNERS.ID.eq(id))
-                .fetchOptional(mapping(Owner::new));
+                .fetchOptional(mapping(Owner::new))
+                .orElseThrow(ResourceNotFoundException::owner);
     }
 
-    /** Insert the owner and return the generated id. */
+    /** UC-003 BR-003: the database assigns the identifier. */
     @Transactional
-    public Integer insert(Owner owner) {
-        // UC-003 BR-003: the id is never taken from the owner; the database generates it on insert.
+    public int insert(ContactDetails contact) {
         return dsl.insertInto(OWNERS)
-                .set(OWNERS.FIRST_NAME, owner.firstName())
-                .set(OWNERS.LAST_NAME, owner.lastName())
-                .set(OWNERS.ADDRESS, owner.address())
-                .set(OWNERS.CITY, owner.city())
-                .set(OWNERS.TELEPHONE, owner.telephone())
-                .returning(OWNERS.ID)
-                .fetchOne()
-                .getId();
+                .set(OWNERS.FIRST_NAME, contact.firstName())
+                .set(OWNERS.LAST_NAME, contact.lastName())
+                .set(OWNERS.ADDRESS, contact.address())
+                .set(OWNERS.CITY, contact.city())
+                .set(OWNERS.TELEPHONE, contact.telephone())
+                .returningResult(OWNERS.ID)
+                .fetchSingle()
+                .value1();
     }
 
+    /** UC-006: the values submitted last win, so every contact detail is written. */
     @Transactional
-    public void update(Owner owner) {
-        dsl.update(OWNERS)
-                .set(OWNERS.FIRST_NAME, owner.firstName())
-                .set(OWNERS.LAST_NAME, owner.lastName())
-                .set(OWNERS.ADDRESS, owner.address())
-                .set(OWNERS.CITY, owner.city())
-                .set(OWNERS.TELEPHONE, owner.telephone())
-                .where(OWNERS.ID.eq(owner.id()))
+    public void update(int id, ContactDetails contact) {
+        int updated = dsl.update(OWNERS)
+                .set(OWNERS.FIRST_NAME, contact.firstName())
+                .set(OWNERS.LAST_NAME, contact.lastName())
+                .set(OWNERS.ADDRESS, contact.address())
+                .set(OWNERS.CITY, contact.city())
+                .set(OWNERS.TELEPHONE, contact.telephone())
+                .where(OWNERS.ID.eq(id))
                 .execute();
+        if (updated == 0) {
+            throw ResourceNotFoundException.owner();
+        }
+    }
+
+    /** UC-004 BR-001: case-insensitive, and % and _ are ordinary characters. */
+    private static Condition lastNameStartsWith(String start) {
+        return OWNERS.LAST_NAME.startsWithIgnoreCase(start);
     }
 }

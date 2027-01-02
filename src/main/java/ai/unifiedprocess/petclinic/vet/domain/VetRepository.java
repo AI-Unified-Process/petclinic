@@ -1,54 +1,40 @@
 package ai.unifiedprocess.petclinic.vet.domain;
 
-import org.jooq.DSLContext;
-import org.jooq.Field;
-import org.springframework.stereotype.Repository;
-import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
-import java.util.stream.Stream;
-
-import static ai.unifiedprocess.demo.petclinic.database.Tables.*;
+import static ai.unifiedprocess.petclinic.jooq.Tables.SPECIALTIES;
+import static ai.unifiedprocess.petclinic.jooq.Tables.VETS;
+import static ai.unifiedprocess.petclinic.jooq.Tables.VET_SPECIALTIES;
 import static org.jooq.Records.mapping;
 import static org.jooq.impl.DSL.multiset;
 import static org.jooq.impl.DSL.select;
 
-/**
- * jOOQ-backed persistence for {@link Vet}. Feeds the Veterinarians grid (UC-002).
- */
+import ai.unifiedprocess.petclinic.system.domain.Alphabetical;
+import java.util.List;
+import org.jooq.DSLContext;
+import org.springframework.stereotype.Repository;
+
 @Repository
-@Transactional(readOnly = true)
 public class VetRepository {
 
     private final DSLContext dsl;
 
-    public VetRepository(DSLContext dsl) {
+    VetRepository(DSLContext dsl) {
         this.dsl = dsl;
     }
 
-    /**
-     * Fetch a page of vets in stable order (last name, first name, id), each
-     * with their specialties pre-loaded alphabetically (UC-002 BR-002).
-     */
-    public Stream<Vet> findPage(int offset, int limit) {
-        Field<List<String>> specialties =
-                multiset(
-                        select(SPECIALTIES.NAME)
+    /** UC-002 BR-001, BR-002, BR-004: one scroll step of the directory. */
+    public List<Vet> findAll(int offset, int limit) {
+        return dsl.select(VETS.ID, VETS.FIRST_NAME, VETS.LAST_NAME,
+                        multiset(select(SPECIALTIES.NAME)
                                 .from(VET_SPECIALTIES)
                                 .join(SPECIALTIES).on(SPECIALTIES.ID.eq(VET_SPECIALTIES.SPECIALTY_ID))
                                 .where(VET_SPECIALTIES.VET_ID.eq(VETS.ID))
-                                // UC-002 BR-002: a vet's specialties are listed alphabetically by name.
-                                .orderBy(SPECIALTIES.NAME.asc()))
-                        .convertFrom(r -> r.getValues(SPECIALTIES.NAME));
-
-        return dsl.select(VETS.ID, VETS.FIRST_NAME, VETS.LAST_NAME, specialties)
+                                .orderBy(Alphabetical.by(SPECIALTIES.NAME)))
+                                .convertFrom(names -> names.getValues(SPECIALTIES.NAME)))
                 .from(VETS)
-                // UC-002 BR-004: by last name, then first name; the id keeps paging stable.
-                .orderBy(VETS.LAST_NAME.asc(), VETS.FIRST_NAME.asc(), VETS.ID.asc())
+                .orderBy(Alphabetical.by(VETS.LAST_NAME), Alphabetical.by(VETS.FIRST_NAME), VETS.ID)
                 .offset(offset)
                 .limit(limit)
-                .fetch(mapping(Vet::new))
-                .stream();
+                .fetch(mapping(Vet::new));
     }
 
     public int count() {
