@@ -1,0 +1,93 @@
+html {
+  --aura-accent-color-light: #2f7d4f;
+  --aura-accent-color-dark: #6fcf97;
+}
+
+h1 {
+  font-size: 1.75rem;
+  margin: 0;
+}
+
+h2 {
+  font-size: 1.25rem;
+  margin: var(--vaadin-gap-m) 0 0;
+}
+
+.clinic-name {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--vaadin-gap-s);
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--aura-accent-text-color);
+}
+
+.welcome-picture {
+  width: 100%;
+  max-width: 36rem;
+  border-radius: var(--vaadin-radius-l);
+}
+
+/* A form is one column that is easy to scan, its parent has the padding */
+.form {
+  padding: 0;
+  max-width: 28rem;
+  align-items: stretch;
+}
+
+.form vaadin-button {
+  align-self: flex-start;
+}
+
+/* Details for reading only, side by side as long as there is room */
+.detail-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--vaadin-gap-m) var(--vaadin-gap-xl);
+  margin: 0;
+}
+
+.detail-list > div {
+  min-width: 7rem;
+}
+
+.detail-list dt {
+  color: var(--vaadin-text-color-secondary);
+  font-size: var(--aura-font-size-s);
+}
+
+.detail-list dd {
+  margin: 0;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.pet-card {
+  border: 1px solid var(--vaadin-border-color-secondary);
+  border-radius: var(--vaadin-radius-l);
+  background: var(--aura-surface-color);
+}
+
+.visit-table {
+  width: 100%;
+  max-width: 48rem;
+  border-collapse: collapse;
+}
+
+.visit-table th,
+.visit-table td {
+  padding: var(--vaadin-padding-s);
+  text-align: start;
+  border-bottom: 1px solid var(--vaadin-border-color-secondary);
+  overflow-wrap: anywhere;
+}
+
+.visit-table th {
+  color: var(--vaadin-text-color-secondary);
+  font-size: var(--aura-font-size-s);
+  font-weight: 500;
+}
+
+.visit-table :is(th, td):first-child {
+  width: 8rem;
+}
